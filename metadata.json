@@ -1,0 +1,6 @@
+{
+  "name": "Sigaram64 Mobile Login",
+  "description": "Mobile app login interface and curated color palette redesign for Sigaram64, India's First AI Chess Platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

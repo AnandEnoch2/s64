@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Fredoka', 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+    --font-body: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Tactile kids 3D button press utility */
+.kid-btn-press {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease, filter 140ms ease;
+}
+.kid-btn-press:active:not(:disabled) {
+  transform: translateY(2px) scale(0.985);
+}
+
+/* Gentle continuous playful keyframe animations (compositor-only) */
+@keyframes sigaram-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes sigaram-twinkle {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.18) rotate(10deg);
+    opacity: 1;
+  }
+}
+
+@keyframes sigaram-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  45%, 100% {
+    transform: translateX(220%) skewX(-18deg);
+  }
+}
+
+@keyframes sigaram-wobble {
+  0%, 100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes sigaram-float-slow {
+  0%, 100% {
+    transform: translateY(0px) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(4deg);
+  }
+}
+
+@keyframes sigaram-glow-pulse {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes sigaram-hop {
+  0%, 100% {
+    transform: translateY(0px) scale(1);
+  }
+  40% {
+    transform: translateY(-6px) scale(1.06);
+  }
+  65% {
+    transform: translateY(-2px) scale(0.98);
+  }
+}
+
+@keyframes sigaram-pop-spin {
+  0%, 100% {
+    transform: rotate(-6deg) scale(1);
+  }
+  50% {
+    transform: rotate(8deg) scale(1.12);
+  }
+}
+
+.animate-sigaram-float {
+  animation: sigaram-float 3s ease-in-out infinite;
+}
+
+.animate-sigaram-float-slow {
+  animation: sigaram-float-slow 5.2s ease-in-out infinite;
+}
+
+.animate-sigaram-glow {
+  animation: sigaram-glow-pulse 4s ease-in-out infinite;
+}
+
+.animate-sigaram-twinkle {
+  animation: sigaram-twinkle 2.6s ease-in-out infinite;
+}
+
+.animate-sigaram-shimmer {
+  animation: sigaram-shimmer 4.2s ease-in-out infinite;
+}
+
+.animate-sigaram-wobble {
+  animation: sigaram-wobble 3.4s ease-in-out infinite;
+}
+
+.animate-sigaram-hop {
+  animation: sigaram-hop 2.4s ease-in-out infinite;
+}
+
+.animate-sigaram-pop-spin {
+  animation: sigaram-pop-spin 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sigaram-float,
+  .animate-sigaram-float-slow,
+  .animate-sigaram-glow,
+  .animate-sigaram-twinkle,
+  .animate-sigaram-shimmer,
+  .animate-sigaram-wobble,
+  .animate-sigaram-hop,
+  .animate-sigaram-pop-spin {
+    animation: none;
+  }
+  .kid-btn-press {
+    transition: none;
+  }
+}
+
+/* Hide scrollbars inside mobile viewport while preserving scrollability */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

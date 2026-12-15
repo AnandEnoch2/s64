@@ -1,0 +1,7 @@
+{
+  "name": "Sigaram 64",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react"
+}
