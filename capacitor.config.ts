@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Sigaram 64',
   webDir: 'dist',
   android: {
-    backgroundColor: '#122E72',
+    backgroundColor: '#081331',
   },
 };
 
