@@ -1,10 +1,13 @@
 import { useState } from 'react';
+import { AnimatePresence } from 'motion/react';
 import { BLUE_GOLD_WHITE_PALETTE, Language } from './data/palettes';
 import { MobileLoginScreen } from './components/MobileLoginScreen';
+import { SplashIntroScreen } from './components/SplashIntroScreen';
 import { TapReactionLayer } from './components/GameMotion';
 
 export default function App() {
   const [language, setLanguage] = useState<Language>('en');
+  const [showSplash, setShowSplash] = useState(true);
   const c = BLUE_GOLD_WHITE_PALETTE;
 
   return (
@@ -26,12 +29,23 @@ export default function App() {
         }}
       >
         <TapReactionLayer>
-          <MobileLoginScreen
-            language={language}
-            onToggleLanguage={() =>
-              setLanguage((prev) => (prev === 'en' ? 'ta' : 'en'))
-            }
-          />
+          <AnimatePresence mode="wait">
+            {showSplash ? (
+              <SplashIntroScreen
+                key="splash"
+                language={language}
+                onComplete={() => setShowSplash(false)}
+              />
+            ) : (
+              <MobileLoginScreen
+                key="login"
+                language={language}
+                onToggleLanguage={() =>
+                  setLanguage((prev) => (prev === 'en' ? 'ta' : 'en'))
+                }
+              />
+            )}
+          </AnimatePresence>
         </TapReactionLayer>
       </div>
     </div>

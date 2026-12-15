@@ -203,6 +203,13 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
           >
             <Menu className="w-5 h-5" />
           </motion.button>
+          <img
+            src="/sigaram-icon-round.png"
+            alt="Sigaram 64"
+            referrerPolicy="no-referrer"
+            className="w-7 h-7 rounded-full object-cover border shrink-0 animate-sigaram-hop"
+            style={{ borderColor: c.goldBright }}
+          />
           <span
             className="font-display text-sm font-extrabold tracking-wider whitespace-nowrap truncate"
             style={{ color: c.goldBright }}

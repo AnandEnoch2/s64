@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   CheckCircle2,
   Coins,
-  Crown,
   Eye,
   EyeOff,
   Gamepad2,
@@ -239,8 +238,14 @@ export const MobileLoginScreen: React.FC<MobileLoginScreenProps> = ({
           <ArrowLeft className="w-4 h-4" />
         </motion.button>
 
-        <div className="flex items-center gap-1.5 whitespace-nowrap">
-          <Crown className="w-4 h-4 shrink-0 animate-sigaram-gallop" style={{ color: c.goldBright }} />
+        <div className="flex items-center gap-2 whitespace-nowrap">
+          <img
+            src="/sigaram-icon-round.png"
+            alt="Sigaram 64"
+            referrerPolicy="no-referrer"
+            className="w-7 h-7 rounded-full object-cover border animate-sigaram-hop shrink-0"
+            style={{ borderColor: c.goldBright }}
+          />
           <span className="font-display text-base font-extrabold tracking-tight text-white">
             SIGARAM <span style={{ color: c.goldBright }}>64</span>
           </span>
