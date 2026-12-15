@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
+  Coins,
   Crown,
   Globe,
   Play,
@@ -18,6 +19,7 @@ import {
   OpeningCategoryId,
   OpeningTrainerItem,
 } from '../data/dashboardData';
+import { playGameSound, ScrollRevealCard } from './GameMotion';
 
 interface OpeningTrainerViewProps {
   language: Language;
@@ -147,68 +149,75 @@ export const OpeningTrainerView: React.FC<OpeningTrainerViewProps> = ({
 
   const getStatus = (item: OpeningTrainerItem) => statusMap[item.id] ?? item.status;
 
-  const renderOpeningCard = (item: OpeningTrainerItem) => {
+  const renderOpeningCard = (item: OpeningTrainerItem, idx = 0) => {
     const status = getStatus(item);
     const isFeatured = Boolean(item.featured);
     return (
-      <motion.button
-        key={item.id}
-        type="button"
-        whileHover={{ y: -1 }}
-        onClick={() => {
-          setSelectedOpening(item);
-          setStepPlayed(false);
-        }}
-        className="w-full rounded-2xl border-2 p-3 text-left flex flex-col justify-between gap-2 kid-btn-press shadow-xs"
-        style={{
-          backgroundColor: isFeatured ? c.accentSoft : c.surface,
-          borderColor: isFeatured ? c.primary : c.border,
-        }}
-      >
-        <div className="flex items-start justify-between gap-2 w-full">
-          <h3
-            className="font-display text-[13px] font-bold leading-snug"
-            style={{ color: c.textPrimary }}
-          >
-            {item.title}
-          </h3>
-          <span
-            className="font-mono-tabular text-[11px] font-bold shrink-0"
-            style={{ color: isFeatured ? c.goldInk : c.textMuted }}
-          >
-            {item.eco}
-          </span>
-        </div>
-
-        <p
-          className="text-[11px] font-medium font-mono-tabular"
-          style={{ color: c.textSecondary }}
+      <ScrollRevealCard key={item.id} delay={Math.min(idx * 0.04, 0.2)}>
+        <motion.button
+          type="button"
+          whileHover={{ y: -2, scale: 1.01 }}
+          whileTap={{ scale: 0.96 }}
+          onClick={() => {
+            playGameSound('tap');
+            setSelectedOpening(item);
+            setStepPlayed(false);
+          }}
+          className="w-full rounded-2xl border-2 p-3 text-left flex flex-col justify-between gap-2 kid-btn-press shadow-xs"
+          style={{
+            backgroundColor: isFeatured ? c.accentSoft : c.surface,
+            borderColor: isFeatured ? c.primary : c.border,
+          }}
         >
-          You play {item.side} · {item.moves} moves
-        </p>
+          <div className="flex items-start justify-between gap-2 w-full">
+            <h3
+              className="font-display text-[13px] font-bold leading-snug"
+              style={{ color: c.textPrimary }}
+            >
+              {item.title}
+            </h3>
+            <span
+              className="font-mono-tabular text-[11px] font-bold shrink-0 inline-flex items-center gap-1"
+              style={{ color: isFeatured ? c.goldInk : c.textMuted }}
+            >
+              {isFeatured && <Coins className="w-3 h-3 animate-sigaram-coin" style={{ color: c.primary }} />}
+              <span>{item.eco}</span>
+            </span>
+          </div>
 
-        <div>
-          <span
-            className="inline-block px-2 py-0.5 rounded-lg text-[10px] font-extrabold tracking-wide"
-            style={{
-              backgroundColor:
-                status === 'MASTERED'
-                  ? c.mintSoft
-                  : status === 'LEARNING'
-                  ? c.skySoft
-                  : c.surfaceSubtle,
-              color:
-                status === 'MASTERED'
-                  ? c.mintInk
-                  : status === 'LEARNING'
-                  ? c.blueAccent
-                  : c.textMuted,
-            }}
+          <p
+            className="text-[11px] font-medium font-mono-tabular"
+            style={{ color: c.textSecondary }}
           >
-            {status}
-          </span>
-        </div>
-      </motion.button>
+            You play {item.side} · {item.moves} moves
+          </p>
+
+          <div className="flex items-center justify-between gap-2 w-full">
+            <span
+              className="inline-block px-2 py-0.5 rounded-lg text-[10px] font-extrabold tracking-wide"
+              style={{
+                backgroundColor:
+                  status === 'MASTERED'
+                    ? c.mintSoft
+                    : status === 'LEARNING'
+                    ? c.skySoft
+                    : c.surfaceSubtle,
+                color:
+                  status === 'MASTERED'
+                    ? c.mintInk
+                    : status === 'LEARNING'
+                    ? c.blueAccent
+                    : c.textMuted,
+              }}
+            >
+              {status}
+            </span>
+            <span className="text-sm leading-none animate-sigaram-wobble" aria-hidden="true">
+              {item.side === 'White' ? '♘' : '♞'}
+            </span>
+          </div>
+        </motion.button>
+      </ScrollRevealCard>
     );
   };
 
@@ -255,10 +264,15 @@ export const OpeningTrainerView: React.FC<OpeningTrainerViewProps> = ({
           >
             <BookOpen className="w-5 h-5" />
           </div>
-          <div className="min-w-0">
-            <h1 className="font-display text-xl font-bold leading-tight" style={{ color: c.textPrimary }}>
-              {language === 'en' ? 'Opening Trainer' : 'தொடக்கப் பயிற்சியாளர்'}
-            </h1>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <h1 className="font-display text-xl font-bold leading-tight" style={{ color: c.textPrimary }}>
+                {language === 'en' ? 'Opening Trainer' : 'தொடக்கப் பயிற்சியாளர்'}
+              </h1>
+              <span className="text-lg leading-none animate-sigaram-gallop shrink-0" aria-hidden="true">
+                ♘
+              </span>
+            </div>
             <p className="text-xs font-medium leading-snug mt-0.5" style={{ color: c.textSecondary }}>
               {language === 'en'
                 ? 'Watch an opening move by move, practise it from memory, then play on against our engine.'
@@ -308,7 +322,7 @@ export const OpeningTrainerView: React.FC<OpeningTrainerViewProps> = ({
           </div>
 
           <div className="grid grid-cols-1 gap-2">
-            {startHereItems.map((item) => renderOpeningCard(item))}
+            {startHereItems.map((item, idx) => renderOpeningCard(item, idx))}
           </div>
 
           <p className="text-[11px] font-medium px-0.5" style={{ color: c.textMuted }}>
@@ -410,7 +424,7 @@ export const OpeningTrainerView: React.FC<OpeningTrainerViewProps> = ({
             </p>
           </div>
         ) : (
-          filteredCatalog.map((item) => renderOpeningCard(item))
+          filteredCatalog.map((item, idx) => renderOpeningCard(item, idx))
         )}
       </div>
 
@@ -490,7 +504,16 @@ export const OpeningTrainerView: React.FC<OpeningTrainerViewProps> = ({
                           : '#102454',
                       }}
                     >
-                      {cell?.glyph && <span>{cell.glyph}</span>}
+                      {cell?.glyph && (
+                        <motion.span
+                          key={`${key}-${cell.glyph}`}
+                          initial={{ scale: 0.72, y: -4 }}
+                          animate={{ scale: 1, y: 0 }}
+                          transition={{ type: 'spring', stiffness: 440, damping: 20 }}
+                        >
+                          {cell.glyph}
+                        </motion.span>
+                      )}
                     </div>
                   );
                 })}
@@ -511,9 +534,13 @@ export const OpeningTrainerView: React.FC<OpeningTrainerViewProps> = ({
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                <button
+                <motion.button
                   type="button"
-                  onClick={() => setStepPlayed((prev) => !prev)}
+                  whileTap={{ scale: 0.95 }}
+                  onClick={() => {
+                    playGameSound('coin');
+                    setStepPlayed((prev) => !prev);
+                  }}
                   className="min-h-[44px] rounded-2xl border-2 border-b-[4px] font-display text-xs font-bold flex items-center justify-center gap-1.5 kid-btn-press"
                   style={{
                     backgroundColor: c.surfaceSubtle,
@@ -523,11 +550,14 @@ export const OpeningTrainerView: React.FC<OpeningTrainerViewProps> = ({
                 >
                   <Play className="w-3.5 h-3.5" />
                   <span>{stepPlayed ? 'Reset Position' : 'Watch Opening'}</span>
-                </button>
+                </motion.button>
 
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => {
+                    playGameSound('win');
                     setStatusMap((prev) => ({
                       ...prev,
                       [selectedOpening.id]: 'MASTERED',
@@ -543,7 +573,7 @@ export const OpeningTrainerView: React.FC<OpeningTrainerViewProps> = ({
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Mark Mastered</span>
-                </button>
+                </motion.button>
               </div>
             </motion.div>
           </motion.div>

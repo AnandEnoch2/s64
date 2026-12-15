@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Coins,
   Crown,
   Globe,
   Play,
@@ -22,6 +23,7 @@ import {
   MateLessonItem,
   MateTopicItem,
 } from '../data/dashboardData';
+import { playGameSound, ScrollRevealCard } from './GameMotion';
 
 interface MateDrillsViewProps {
   language: Language;
@@ -227,6 +229,7 @@ export const MateDrillsView: React.FC<MateDrillsViewProps> = ({
     setBoardSetup({ ...boardSetup, pieces: nextPieces });
     setSelectedSquare(null);
     setMatePlayed(true);
+    playGameSound('win');
     setStatusOverrides((prev) => ({
       ...prev,
       [activeDrill.lesson.id]:
@@ -239,6 +242,7 @@ export const MateDrillsView: React.FC<MateDrillsViewProps> = ({
     setBoardSetup(createMateBoardSetup(activeDrill.topic.boardPreset, activeDrill.lesson.side));
     setSelectedSquare(null);
     setMatePlayed(false);
+    playGameSound('tap');
   };
 
   const handleBoardSquareTap = (row: number, col: number) => {
@@ -250,6 +254,7 @@ export const MateDrillsView: React.FC<MateDrillsViewProps> = ({
     if (!selectedSquare) {
       if (cell && cell.white === isPlayerWhite) {
         setSelectedSquare(key);
+        playGameSound('tap');
       }
       return;
     }
@@ -266,6 +271,7 @@ export const MateDrillsView: React.FC<MateDrillsViewProps> = ({
 
     if (cell && cell.white === isPlayerWhite) {
       setSelectedSquare(key);
+      playGameSound('tap');
     } else {
       setSelectedSquare(null);
     }
@@ -323,10 +329,19 @@ export const MateDrillsView: React.FC<MateDrillsViewProps> = ({
           >
             <Crown className="w-5 h-5" />
           </div>
-          <div className="min-w-0">
-            <h1 className="font-display text-xl font-bold leading-tight" style={{ color: c.textPrimary }}>
-              {language === 'en' ? 'Mate Drills' : 'இறுதி முற்றுகை பயிற்சி'}
-            </h1>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <h1 className="font-display text-xl font-bold leading-tight" style={{ color: c.textPrimary }}>
+                {language === 'en' ? 'Mate Drills' : 'இறுதி முற்றுகை பயிற்சி'}
+              </h1>
+              <span
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl border text-[10px] font-mono-tabular font-extrabold shrink-0"
+                style={{ backgroundColor: c.accentSoft, borderColor: c.goldBorder, color: c.goldInk }}
+              >
+                <Coins className="w-3 h-3 animate-sigaram-coin" style={{ color: c.primary }} />
+                <span>+20 XP</span>
+              </span>
+            </div>
             <p className="text-xs font-medium leading-snug mt-0.5" style={{ color: c.textSecondary }}>
               {language === 'en'
                 ? 'Find the checkmate! Learn every mating pattern — watch the mate explained, then find it yourself.'
@@ -337,32 +352,40 @@ export const MateDrillsView: React.FC<MateDrillsViewProps> = ({
       </div>
 
       {/* CONTINUE · YOUR NEXT LESSON Gold Card */}
-      <motion.button
-        type="button"
-        whileHover={{ y: -1 }}
-        onClick={() => openDrillPractice(firstTopic, nextLesson)}
-        className="relative overflow-hidden w-full rounded-3xl border-2 border-b-[4px] p-3.5 text-left kid-btn-press shadow-xs"
-        style={{
-          backgroundColor: c.primary,
-          borderColor: c.primaryBorder,
-          color: c.primaryText,
-        }}
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-sigaram-shimmer"
-        />
-        <p className="text-[10px] font-extrabold tracking-wider flex items-center gap-1 opacity-85">
-          <Play className="w-3 h-3 fill-current" />
-          <span>CONTINUE · YOUR NEXT LESSON</span>
-        </p>
-        <p className="font-display text-base font-bold mt-1 leading-snug">
-          {nextLesson.title}
-        </p>
-        <p className="text-xs font-semibold opacity-85 mt-0.5">
-          {firstTopic.title}
-        </p>
-      </motion.button>
+      <ScrollRevealCard>
+        <motion.button
+          type="button"
+          whileHover={{ y: -2, scale: 1.01 }}
+          whileTap={{ scale: 0.96 }}
+          onClick={() => openDrillPractice(firstTopic, nextLesson)}
+          className="relative overflow-hidden w-full rounded-3xl border-2 border-b-[4px] p-3.5 text-left kid-btn-press shadow-xs"
+          style={{
+            backgroundColor: c.primary,
+            borderColor: c.primaryBorder,
+            color: c.primaryText,
+          }}
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-sigaram-shimmer"
+          />
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[10px] font-extrabold tracking-wider flex items-center gap-1 opacity-85">
+              <Play className="w-3 h-3 fill-current" />
+              <span>CONTINUE · YOUR NEXT LESSON</span>
+            </p>
+            <span className="text-base leading-none animate-sigaram-gallop" aria-hidden="true">
+              ♔
+            </span>
+          </div>
+          <p className="font-display text-base font-bold mt-1 leading-snug">
+            {nextLesson.title}
+          </p>
+          <p className="text-xs font-semibold opacity-85 mt-0.5">
+            {firstTopic.title}
+          </p>
+        </motion.button>
+      </ScrollRevealCard>
 
       {/* Caption */}
       <p className="text-[11px] font-medium px-0.5" style={{ color: c.textSecondary }}>
@@ -420,7 +443,7 @@ export const MateDrillsView: React.FC<MateDrillsViewProps> = ({
 
       {/* Pattern Accordions (All 20 Mate in 1 patterns in exact screenshot order + Mate 2..6+) */}
       <div className="space-y-3">
-        {currentCategory.topics.map((topic) => {
+        {currentCategory.topics.map((topic, tIdx) => {
           const isOpen = Boolean(expandedTopics[topic.id]);
           const limit = visibleLimits[topic.id] ?? 20;
           const lessons = isOpen ? buildMateTopicLessons(topic, limit) : [];
@@ -428,16 +451,16 @@ export const MateDrillsView: React.FC<MateDrillsViewProps> = ({
           const remaining = Math.max(0, topic.totalLessons - limit);
 
           return (
-            <div
-              key={topic.id}
-              className="rounded-3xl border-2 overflow-hidden shadow-xs"
-              style={{ backgroundColor: c.surface, borderColor: c.border }}
-            >
-              <button
-                type="button"
-                onClick={() => toggleTopic(topic.id)}
-                className="w-full p-3.5 text-left flex items-center justify-between gap-3 transition-colors hover:bg-white/5"
+            <ScrollRevealCard key={topic.id} delay={Math.min(tIdx * 0.035, 0.2)}>
+              <div
+                className="rounded-3xl border-2 overflow-hidden shadow-xs"
+                style={{ backgroundColor: c.surface, borderColor: c.border }}
               >
+                <button
+                  type="button"
+                  onClick={() => toggleTopic(topic.id)}
+                  className="w-full p-3.5 text-left flex items-center justify-between gap-3 transition-colors hover:bg-white/5"
+                >
                 <div className="min-w-0 flex-1 space-y-2">
                   <div>
                     <h2 className="font-display text-sm font-bold" style={{ color: c.textPrimary }}>
@@ -563,7 +586,8 @@ export const MateDrillsView: React.FC<MateDrillsViewProps> = ({
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+              </div>
+            </ScrollRevealCard>
           );
         })}
       </div>
@@ -665,10 +689,21 @@ export const MateDrillsView: React.FC<MateDrillsViewProps> = ({
                           : '#102454',
                       }}
                     >
-                      {cell?.glyph && <span>{cell.glyph}</span>}
+                      {cell?.glyph && (
+                        <motion.span
+                          key={`${key}-${cell.glyph}`}
+                          initial={{ scale: 0.72, y: -4 }}
+                          animate={{ scale: 1, y: 0 }}
+                          transition={{ type: 'spring', stiffness: 440, damping: 20 }}
+                        >
+                          {cell.glyph}
+                        </motion.span>
+                      )}
                       {isTargetHint && (
-                        <span
-                          className="absolute w-3 h-3 rounded-full pointer-events-none animate-ping"
+                        <motion.span
+                          animate={{ scale: [0.85, 1.25, 0.85], opacity: [0.9, 0.4, 0.9] }}
+                          transition={{ repeat: Infinity, duration: 1.2, ease: 'easeInOut' }}
+                          className="w-3.5 h-3.5 rounded-full pointer-events-none"
                           style={{ backgroundColor: c.goldBright }}
                         />
                       )}
@@ -713,9 +748,12 @@ export const MateDrillsView: React.FC<MateDrillsViewProps> = ({
                   <span>{matePlayed ? 'Mate Played!' : 'Watch Mate'}</span>
                 </button>
 
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => {
+                    playGameSound('win');
                     setStatusOverrides((prev) => ({
                       ...prev,
                       [activeDrill.lesson.id]: 'MASTERED',
@@ -731,7 +769,7 @@ export const MateDrillsView: React.FC<MateDrillsViewProps> = ({
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Mark Mastered</span>
-                </button>
+                </motion.button>
               </div>
             </motion.div>
           </motion.div>

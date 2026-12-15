@@ -10,6 +10,7 @@ import {
   ChevronsRight,
   ClipboardList,
   Clock,
+  Coins,
   Crown,
   Dices,
   Eye,
@@ -44,6 +45,7 @@ import {
 import { EndgameLabView } from './EndgameLabView';
 import { MateDrillsView } from './MateDrillsView';
 import { OpeningTrainerView } from './OpeningTrainerView';
+import { playGameSound, ScrollRevealCard } from './GameMotion';
 
 interface DashboardSubViewsProps {
   section: Exclude<NavSectionId, 'home'>;
@@ -124,18 +126,21 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
     subtitle: string,
     IconComponent?: React.ComponentType<{ className?: string }>,
     iconBg: string = c.skySoft,
-    iconColor: string = c.blueAccent
+    iconColor: string = c.blueAccent,
+    chessGlyph: string = '♘'
   ) => (
     <div className="space-y-2">
-      <button
+      <motion.button
         type="button"
+        whileHover={{ x: -2 }}
+        whileTap={{ scale: 0.94 }}
         onClick={onBackHome}
         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-bold kid-btn-press"
         style={{ backgroundColor: c.surface, borderColor: c.border, color: c.blueAccent }}
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         <span>{language === 'en' ? 'Back to Home' : 'முகப்புக்குத் திரும்பு'}</span>
-      </button>
+      </motion.button>
 
       <div className="flex items-center gap-3">
         {IconComponent && (
@@ -146,10 +151,15 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
             <IconComponent className="w-5 h-5" />
           </div>
         )}
-        <div className="min-w-0">
-          <h1 className="font-display text-xl font-bold leading-tight" style={{ color: c.textPrimary }}>
-            {title}
-          </h1>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="font-display text-xl font-bold leading-tight" style={{ color: c.textPrimary }}>
+              {title}
+            </h1>
+            <span className="text-lg leading-none animate-sigaram-gallop shrink-0" aria-hidden="true">
+              {chessGlyph}
+            </span>
+          </div>
           <p className="text-xs font-medium mt-0.5" style={{ color: c.textSecondary }}>
             {subtitle}
           </p>
@@ -210,7 +220,8 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
           'Choose your game mode and settings',
           Bot,
           c.coralSoft,
-          c.coralInk
+          c.coralInk,
+          '♞'
         )}
 
         {/* 1. 3 Colorful Game Mode Cards */}
@@ -317,50 +328,54 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
         </div>
 
         {/* 2. Rated / Casual Mode Toggle */}
-        <div
-          className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl border-2"
-          style={{ backgroundColor: c.surfaceSubtle, borderColor: c.border }}
-        >
-          <button
-            type="button"
-            onClick={() => setGameType('rated')}
-            className="rounded-xl border-2 p-2.5 text-left transition-colors kid-btn-press"
-            style={{
-              backgroundColor: gameType === 'rated' ? c.accentSoft : 'transparent',
-              borderColor: gameType === 'rated' ? c.primary : 'transparent',
-            }}
+        <ScrollRevealCard>
+          <div
+            className="grid grid-cols-2 gap-2 p-1.5 rounded-2xl border-2"
+            style={{ backgroundColor: c.surfaceSubtle, borderColor: c.border }}
           >
-            <div className="flex items-center gap-1.5">
-              <Trophy className="w-3.5 h-3.5 shrink-0" style={{ color: c.goldInk }} />
-              <span className="font-display text-xs font-bold" style={{ color: c.textPrimary }}>
-                Rated
-              </span>
-            </div>
-            <p className="text-[10px] mt-0.5" style={{ color: c.textSecondary }}>
-              Counts for rating &amp; level
-            </p>
-          </button>
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.96 }}
+              onClick={() => setGameType('rated')}
+              className="rounded-xl border-2 p-2.5 text-left transition-colors kid-btn-press"
+              style={{
+                backgroundColor: gameType === 'rated' ? c.accentSoft : 'transparent',
+                borderColor: gameType === 'rated' ? c.primary : 'transparent',
+              }}
+            >
+              <div className="flex items-center gap-1.5">
+                <Trophy className="w-3.5 h-3.5 shrink-0 animate-sigaram-wobble" style={{ color: c.goldInk }} />
+                <span className="font-display text-xs font-bold" style={{ color: c.textPrimary }}>
+                  Rated
+                </span>
+              </div>
+              <p className="text-[10px] mt-0.5" style={{ color: c.textSecondary }}>
+                Counts for rating &amp; level
+              </p>
+            </motion.button>
 
-          <button
-            type="button"
-            onClick={() => setGameType('casual')}
-            className="rounded-xl border-2 p-2.5 text-left transition-colors kid-btn-press"
-            style={{
-              backgroundColor: gameType === 'casual' ? c.mintSoft : 'transparent',
-              borderColor: gameType === 'casual' ? c.mint : 'transparent',
-            }}
-          >
-            <div className="flex items-center gap-1.5">
-              <GraduationCap className="w-3.5 h-3.5 shrink-0" style={{ color: c.mintInk }} />
-              <span className="font-display text-xs font-bold" style={{ color: c.textPrimary }}>
-                Casual
-              </span>
-            </div>
-            <p className="text-[10px] mt-0.5" style={{ color: c.textSecondary }}>
-              Practice with hints &amp; undo
-            </p>
-          </button>
-        </div>
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.96 }}
+              onClick={() => setGameType('casual')}
+              className="rounded-xl border-2 p-2.5 text-left transition-colors kid-btn-press"
+              style={{
+                backgroundColor: gameType === 'casual' ? c.mintSoft : 'transparent',
+                borderColor: gameType === 'casual' ? c.mint : 'transparent',
+              }}
+            >
+              <div className="flex items-center gap-1.5">
+                <GraduationCap className="w-3.5 h-3.5 shrink-0" style={{ color: c.mintInk }} />
+                <span className="font-display text-xs font-bold" style={{ color: c.textPrimary }}>
+                  Casual
+                </span>
+              </div>
+              <p className="text-[10px] mt-0.5" style={{ color: c.textSecondary }}>
+                Practice with hints &amp; undo
+              </p>
+            </motion.button>
+          </div>
+        </ScrollRevealCard>
 
         {/* 3. Rated / Casual Game Rules Card */}
         <div
@@ -407,20 +422,25 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
         {playMode === 'computer' && (
           <>
             {/* 4. Level 1 Promotion Match Card */}
-            <motion.button
-              type="button"
-              whileHover={{ y: -1 }}
-              onClick={() => setSelectedOpponent('promotion')}
-              className="w-full rounded-3xl border-2 p-3.5 text-left kid-btn-press shadow-xs"
-              style={{
-                background:
-                  selectedOpponent === 'promotion'
-                    ? `linear-gradient(135deg, ${c.heroBg} 0%, #1D4ED8 100%)`
-                    : c.surface,
-                borderColor:
-                  selectedOpponent === 'promotion' ? c.goldBright : c.border,
-              }}
-            >
+            <ScrollRevealCard>
+              <motion.button
+                type="button"
+                whileHover={{ y: -2, scale: 1.01 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => {
+                  playGameSound('tap');
+                  setSelectedOpponent('promotion');
+                }}
+                className="w-full rounded-3xl border-2 p-3.5 text-left kid-btn-press shadow-xs"
+                style={{
+                  background:
+                    selectedOpponent === 'promotion'
+                      ? `linear-gradient(135deg, ${c.heroBg} 0%, #1D4ED8 100%)`
+                      : c.surface,
+                  borderColor:
+                    selectedOpponent === 'promotion' ? c.goldBright : c.border,
+                }}
+              >
               <div className="flex items-start justify-between gap-2.5">
                 <div className="flex items-start gap-2.5 min-w-0">
                   <div
@@ -514,61 +534,70 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
                   </p>
                 </div>
               </div>
-            </motion.button>
+              </motion.button>
+            </ScrollRevealCard>
 
             {/* 5. Or A Rated Match Near Your Rating */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2 text-[10px] font-extrabold tracking-wide">
-                <span style={{ color: c.textMuted }}>
-                  OR A RATED MATCH NEAR YOUR RATING
-                </span>
-                <span className="font-mono-tabular" style={{ color: c.goldInk }}>
-                  Your rating 821
-                </span>
-              </div>
+            <ScrollRevealCard delay={0.05}>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2 text-[10px] font-extrabold tracking-wide">
+                  <span style={{ color: c.textMuted }}>
+                    OR A RATED MATCH NEAR YOUR RATING
+                  </span>
+                  <span className="font-mono-tabular inline-flex items-center gap-1" style={{ color: c.goldInk }}>
+                    <Coins className="w-3 h-3 animate-sigaram-coin" style={{ color: c.primary }} />
+                    <span>Your rating 821</span>
+                  </span>
+                </div>
 
-              <div className="grid grid-cols-3 gap-2">
-                {opponents.map((op) => {
-                  const active = selectedOpponent === op.id;
-                  return (
-                    <button
-                      key={op.id}
-                      type="button"
-                      onClick={() => setSelectedOpponent(op.id)}
-                      className="rounded-2xl border-2 border-b-[4px] p-2.5 text-left kid-btn-press"
-                      style={{
-                        backgroundColor: active ? c.heroBoardDark : op.tint,
-                        borderColor: active ? c.primary : op.border,
-                      }}
-                    >
-                      <p
-                        className="font-display text-xs font-bold truncate"
-                        style={{ color: active ? '#FFFFFF' : c.textPrimary }}
+                <div className="grid grid-cols-3 gap-2">
+                  {opponents.map((op) => {
+                    const active = selectedOpponent === op.id;
+                    return (
+                      <motion.button
+                        key={op.id}
+                        type="button"
+                        whileHover={{ y: -2, scale: 1.02 }}
+                        whileTap={{ scale: 0.94 }}
+                        onClick={() => {
+                          playGameSound('tap');
+                          setSelectedOpponent(op.id);
+                        }}
+                        className="rounded-2xl border-2 border-b-[4px] p-2.5 text-left kid-btn-press"
+                        style={{
+                          backgroundColor: active ? c.heroBoardDark : op.tint,
+                          borderColor: active ? c.primary : op.border,
+                        }}
                       >
-                        {op.tier}
-                      </p>
-                      <p
-                        className="text-[10px] truncate mt-0.5"
-                        style={{ color: active ? c.heroSubtext : c.textSecondary }}
-                      >
-                        {op.name}
-                      </p>
-                      <p
-                        className="font-mono-tabular text-[10px] font-extrabold mt-1.5"
-                        style={{ color: active ? c.goldBright : op.ink }}
-                      >
-                        {op.rating}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
+                        <p
+                          className="font-display text-xs font-bold truncate"
+                          style={{ color: active ? '#FFFFFF' : c.textPrimary }}
+                        >
+                          {op.tier}
+                        </p>
+                        <p
+                          className="text-[10px] truncate mt-0.5"
+                          style={{ color: active ? c.heroSubtext : c.textSecondary }}
+                        >
+                          {op.name}
+                        </p>
+                        <p
+                          className="font-mono-tabular text-[10px] font-extrabold mt-1.5"
+                          style={{ color: active ? c.goldBright : op.ink }}
+                        >
+                          {op.rating}
+                        </p>
+                      </motion.button>
+                    );
+                  })}
+                </div>
 
-              <p className="text-[10px]" style={{ color: c.textMuted }}>
-                Wins count toward your next level against your level&apos;s computer or a
-                stronger one.
-              </p>
-            </div>
+                <p className="text-[10px]" style={{ color: c.textMuted }}>
+                  Wins count toward your next level against your level&apos;s computer or a
+                  stronger one.
+                </p>
+              </div>
+            </ScrollRevealCard>
           </>
         )}
 
@@ -630,9 +659,10 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
         {/* 7. Primary Start Rated / Casual Game CTA */}
         <motion.button
           type="button"
-          whileHover={{ scale: 1.015 }}
-          whileTap={{ scale: 0.97 }}
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.95 }}
           onClick={() => {
+            playGameSound('coin');
             if (gameType === 'rated') {
               setRatedGamesLeft((n) => Math.max(0, n - 1));
             }
@@ -665,14 +695,20 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
               style={{ backgroundColor: c.heroBg, borderColor: c.goldBright, color: '#FFFFFF' }}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold" style={{ color: c.goldBright }}>
-                  {gameType === 'rated' ? 'Rated' : 'Casual'} · {matchStatus}
+                <span className="text-xs font-bold inline-flex items-center gap-1.5" style={{ color: c.goldBright }}>
+                  <Coins className="w-3.5 h-3.5 animate-sigaram-coin" />
+                  <span>{gameType === 'rated' ? 'Rated' : 'Casual'} · {matchStatus}</span>
                 </span>
                 <span className="font-mono-tabular text-xs text-white/85">1. e4 ...</span>
               </div>
-              <button
+              <motion.button
                 type="button"
-                onClick={onIncrementAiWin}
+                whileHover={{ scale: 1.015 }}
+                whileTap={{ scale: 0.95 }}
+                onClick={() => {
+                  playGameSound('win');
+                  onIncrementAiWin();
+                }}
                 disabled={aiWins >= 3}
                 className="w-full min-h-[44px] rounded-2xl border-b-[4px] font-display font-bold text-xs disabled:opacity-60 kid-btn-press"
                 style={{
@@ -684,7 +720,7 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
                 {aiWins >= 3
                   ? 'Level 1 Promotion Wins Complete (3/3)'
                   : `Record Win (+1 AI Win · ${aiWins}/3)`}
-              </button>
+              </motion.button>
             </motion.div>
           )}
         </AnimatePresence>
@@ -705,6 +741,7 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
         if (cell?.white) {
           setDailySelectedSq(key);
           setDailyMsg(null);
+          playGameSound('tap');
         }
         return;
       }
@@ -725,12 +762,14 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
         setDailySolved(true);
         setDailyMoveIndex(2);
         setDailyMsg('Checkmate! 2. Rh8# — Awesome job! Puzzle 3 / 10 solved!');
+        playGameSound('win');
         return;
       }
 
       if (cell?.white) {
         setDailySelectedSq(key);
         setDailyMsg(null);
+        playGameSound('tap');
       } else {
         setDailySelectedSq(null);
         setDailyHearts((h) => Math.max(1, h - 1));
@@ -748,6 +787,7 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
       setDailySolved(true);
       setDailyMoveIndex(2);
       setDailyMsg('Solution played: 2. Rh8# (Checkmate protected by Bd4).');
+      playGameSound('win');
     };
 
     const handleResetDaily = () => {
@@ -918,16 +958,17 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
                   Brilliant Checkmate! 2. Rh8# (+15 XP)
                 </span>
               </div>
-              <Trophy className="w-4 h-4 shrink-0" style={{ color: c.goldInk }} />
+              <Coins className="w-4 h-4 shrink-0 animate-sigaram-coin" style={{ color: c.primary }} />
             </motion.div>
           )}
         </AnimatePresence>
 
         {/* Turn Status, Stepper, Hint/Solution, Moves/Info & Playback Card */}
-        <div
-          className="rounded-3xl border-2 overflow-hidden shadow-xs"
-          style={{ backgroundColor: c.surface, borderColor: c.border }}
-        >
+        <ScrollRevealCard>
+          <div
+            className="rounded-3xl border-2 overflow-hidden shadow-xs"
+            style={{ backgroundColor: c.surface, borderColor: c.border }}
+          >
           {/* Your turn + Hearts + 3/10 */}
           <div
             className="p-3.5 flex items-center justify-between gap-2 border-b-2"
@@ -1208,6 +1249,7 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
             </button>
           </div>
         </div>
+        </ScrollRevealCard>
       </div>
     );
   }
@@ -1246,7 +1288,8 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
           'Arena and Swiss events for your school and everyone',
           Trophy,
           c.accentSoft,
-          c.goldInk
+          c.goldInk,
+          '♕'
         )}
 
         {/* Top 3 Mode Cards (vs Computer redirects to Play section) */}
@@ -1393,45 +1436,49 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
 
         {tournamentTab === 'upcoming' && (
           <div className="space-y-2.5">
-            {upcomingEvents.map((ev) => {
+            {upcomingEvents.map((ev, evIdx) => {
               const joined = joinedTournament === ev.id;
               return (
-                <motion.div
-                  key={ev.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="rounded-3xl border-2 p-3.5 space-y-2.5"
-                  style={{ backgroundColor: c.surface, borderColor: ev.border }}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h2 className="font-display text-sm font-bold" style={{ color: c.textPrimary }}>
-                        {ev.name}
-                      </h2>
-                      <p className="text-xs mt-0.5 font-medium" style={{ color: c.textSecondary }}>
-                        {ev.time} · {ev.format}
-                      </p>
-                    </div>
-                    <span
-                      className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                      style={{ backgroundColor: ev.tint, color: c.goldInk }}
-                    >
-                      <Trophy className="w-4 h-4" />
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setJoinedTournament(joined ? null : ev.id)}
-                    className="w-full min-h-[44px] rounded-2xl border-b-[4px] font-display text-xs font-bold kid-btn-press"
-                    style={{
-                      backgroundColor: joined ? c.mintSoft : c.primary,
-                      borderColor: joined ? c.mint : c.primaryBorder,
-                      color: joined ? c.mintInk : c.primaryText,
-                    }}
+                <ScrollRevealCard key={ev.id} delay={evIdx * 0.05}>
+                  <motion.div
+                    whileHover={{ y: -2, scale: 1.01 }}
+                    className="rounded-3xl border-2 p-3.5 space-y-2.5"
+                    style={{ backgroundColor: c.surface, borderColor: ev.border }}
                   >
-                    {joined ? 'Registered — Starts Soon!' : 'Join Event'}
-                  </button>
-                </motion.div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h2 className="font-display text-sm font-bold" style={{ color: c.textPrimary }}>
+                          {ev.name}
+                        </h2>
+                        <p className="text-xs mt-0.5 font-medium" style={{ color: c.textSecondary }}>
+                          {ev.time} · {ev.format}
+                        </p>
+                      </div>
+                      <span
+                        className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 animate-sigaram-wobble"
+                        style={{ backgroundColor: ev.tint, color: c.goldInk }}
+                      >
+                        <Trophy className="w-4 h-4" />
+                      </span>
+                    </div>
+                    <motion.button
+                      type="button"
+                      whileTap={{ scale: 0.95 }}
+                      onClick={() => {
+                        playGameSound(joined ? 'tap' : 'win');
+                        setJoinedTournament(joined ? null : ev.id);
+                      }}
+                      className="w-full min-h-[44px] rounded-2xl border-b-[4px] font-display text-xs font-bold kid-btn-press"
+                      style={{
+                        backgroundColor: joined ? c.mintSoft : c.primary,
+                        borderColor: joined ? c.mint : c.primaryBorder,
+                        color: joined ? c.mintInk : c.primaryText,
+                      }}
+                    >
+                      {joined ? 'Registered — Starts Soon!' : 'Join Event'}
+                    </motion.button>
+                  </motion.div>
+                </ScrollRevealCard>
               );
             })}
           </div>
@@ -1513,97 +1560,103 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
             )}
 
             <div className="grid grid-cols-1 gap-2.5">
-              {FINISHED_TOURNAMENTS.map((ft) => {
+              {FINISHED_TOURNAMENTS.map((ft, ftIdx) => {
                 const isSelected = selectedFinishedTournament?.id === ft.id;
                 return (
-                  <div
-                    key={ft.id}
-                    className="rounded-3xl border-2 p-3.5 space-y-3"
-                    style={{
-                      backgroundColor: c.surface,
-                      borderColor: isSelected ? c.primary : c.border,
-                    }}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="text-[11px] font-bold" style={{ color: c.blueAccent }}>
-                          Finished <span aria-hidden="true">·</span> Open to all
-                        </p>
-                        <h3
-                          className="font-display text-sm font-bold mt-0.5"
-                          style={{ color: c.textPrimary }}
-                        >
-                          {ft.title}
-                        </h3>
-                        <p className="text-[11px]" style={{ color: c.textSecondary }}>
-                          {ft.subtitle}
-                        </p>
-                      </div>
-                      <span
-                        className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                        style={{ backgroundColor: c.accentSoft, color: c.goldInk }}
-                      >
-                        <Trophy className="w-4 h-4" />
-                      </span>
-                    </div>
-
-                    <div
-                      className="grid grid-cols-3 gap-2 rounded-2xl border p-2.5 text-center"
-                      style={{ backgroundColor: c.canvas, borderColor: c.border }}
+                  <ScrollRevealCard key={ft.id} delay={Math.min(ftIdx * 0.05, 0.2)}>
+                    <motion.div
+                      whileHover={{ y: -2 }}
+                      className="rounded-3xl border-2 p-3.5 space-y-3"
+                      style={{
+                        backgroundColor: c.surface,
+                        borderColor: isSelected ? c.primary : c.border,
+                      }}
                     >
-                      <div>
-                        <div className="inline-flex items-center gap-1 font-mono-tabular text-xs font-bold" style={{ color: c.textPrimary }}>
-                          <Clock className="w-3 h-3" style={{ color: c.skyInk }} />
-                          <span>{ft.control}</span>
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="text-[11px] font-bold" style={{ color: c.blueAccent }}>
+                            Finished <span aria-hidden="true">·</span> Open to all
+                          </p>
+                          <h3
+                            className="font-display text-sm font-bold mt-0.5"
+                            style={{ color: c.textPrimary }}
+                          >
+                            {ft.title}
+                          </h3>
+                          <p className="text-[11px]" style={{ color: c.textSecondary }}>
+                            {ft.subtitle}
+                          </p>
                         </div>
-                        <p className="text-[9px] font-bold tracking-wider mt-0.5" style={{ color: c.textMuted }}>
-                          CONTROL
-                        </p>
+                        <span
+                          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                          style={{ backgroundColor: c.accentSoft, color: c.goldInk }}
+                        >
+                          <Trophy className="w-4 h-4 animate-sigaram-wobble" />
+                        </span>
                       </div>
 
-                      <div>
-                        <div className="inline-flex items-center gap-1 font-mono-tabular text-xs font-bold" style={{ color: c.textPrimary }}>
-                          <Zap className="w-3 h-3" style={{ color: c.coralInk }} />
-                          <span>{ft.formatValue}</span>
-                        </div>
-                        <p className="text-[9px] font-bold tracking-wider mt-0.5" style={{ color: c.textMuted }}>
-                          {ft.formatLabel}
-                        </p>
-                      </div>
-
-                      <div>
-                        <div className="inline-flex items-center gap-1 font-mono-tabular text-xs font-bold" style={{ color: c.textPrimary }}>
-                          <Users className="w-3 h-3" style={{ color: c.berryInk }} />
-                          <span>{ft.players}</span>
-                        </div>
-                        <p className="text-[9px] font-bold tracking-wider mt-0.5" style={{ color: c.textMuted }}>
-                          PLAYERS
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      {ft.berserk && (
-                        <p className="text-[11px] font-bold flex items-center gap-1" style={{ color: c.goldInk }}>
-                          <Zap className="w-3 h-3" />
-                          <span>Berserk Enabled</span>
-                        </p>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => setSelectedFinishedTournament(ft)}
-                        className="w-full min-h-[42px] rounded-2xl border-2 border-b-[4px] font-display text-xs font-bold kid-btn-press"
-                        style={{
-                          backgroundColor: isSelected ? c.primary : c.skySoft,
-                          borderColor: isSelected ? c.primaryBorder : c.skyBorder,
-                          color: isSelected ? c.primaryText : c.blueAccent,
-                        }}
+                      <div
+                        className="grid grid-cols-3 gap-2 rounded-2xl border p-2.5 text-center"
+                        style={{ backgroundColor: c.canvas, borderColor: c.border }}
                       >
-                        View Details
-                      </button>
-                    </div>
-                  </div>
+                        <div>
+                          <div className="inline-flex items-center gap-1 font-mono-tabular text-xs font-bold" style={{ color: c.textPrimary }}>
+                            <Clock className="w-3 h-3" style={{ color: c.skyInk }} />
+                            <span>{ft.control}</span>
+                          </div>
+                          <p className="text-[9px] font-bold tracking-wider mt-0.5" style={{ color: c.textMuted }}>
+                            CONTROL
+                          </p>
+                        </div>
+
+                        <div>
+                          <div className="inline-flex items-center gap-1 font-mono-tabular text-xs font-bold" style={{ color: c.textPrimary }}>
+                            <Zap className="w-3 h-3" style={{ color: c.coralInk }} />
+                            <span>{ft.formatValue}</span>
+                          </div>
+                          <p className="text-[9px] font-bold tracking-wider mt-0.5" style={{ color: c.textMuted }}>
+                            {ft.formatLabel}
+                          </p>
+                        </div>
+
+                        <div>
+                          <div className="inline-flex items-center gap-1 font-mono-tabular text-xs font-bold" style={{ color: c.textPrimary }}>
+                            <Users className="w-3 h-3" style={{ color: c.berryInk }} />
+                            <span>{ft.players}</span>
+                          </div>
+                          <p className="text-[9px] font-bold tracking-wider mt-0.5" style={{ color: c.textMuted }}>
+                            PLAYERS
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        {ft.berserk && (
+                          <p className="text-[11px] font-bold flex items-center gap-1" style={{ color: c.goldInk }}>
+                            <Zap className="w-3 h-3" />
+                            <span>Berserk Enabled</span>
+                          </p>
+                        )}
+
+                        <motion.button
+                          type="button"
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => {
+                            playGameSound('tap');
+                            setSelectedFinishedTournament(ft);
+                          }}
+                          className="w-full min-h-[42px] rounded-2xl border-2 border-b-[4px] font-display text-xs font-bold kid-btn-press"
+                          style={{
+                            backgroundColor: isSelected ? c.primary : c.skySoft,
+                            borderColor: isSelected ? c.primaryBorder : c.skyBorder,
+                            color: isSelected ? c.primaryText : c.blueAccent,
+                          }}
+                        >
+                          View Details
+                        </motion.button>
+                      </div>
+                    </motion.div>
+                  </ScrollRevealCard>
                 );
               })}
             </div>
@@ -1657,46 +1710,52 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
           'Master the first moves and core plans',
           GraduationCap,
           c.berrySoft,
-          c.berryInk
+          c.berryInk,
+          '♗'
         )}
         <div className="space-y-2.5">
           {openings.map((op, i) => {
             const active = activeOpeningIdx === i;
             return (
-              <motion.button
-                key={op.name}
-                type="button"
-                whileHover={{ y: -1 }}
-                onClick={() => setActiveOpeningIdx(i)}
-                className="w-full text-left rounded-3xl border-2 border-b-[4px] p-4 space-y-1.5 kid-btn-press"
-                style={{
-                  backgroundColor: active ? op.tint : c.surface,
-                  borderColor: active ? op.border : c.border,
-                }}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-sm font-bold" style={{ color: c.textPrimary }}>
-                    {op.name}
-                  </span>
-                  <span
-                    className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
-                      active ? 'animate-sigaram-hop' : ''
-                    }`}
-                    style={{
-                      backgroundColor: op.iconBg,
-                      color: '#081331',
-                    }}
-                  >
-                    <Crown className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-                <p className="font-mono-tabular text-xs font-bold" style={{ color: c.blueAccent }}>
-                  {op.moves}
-                </p>
-                <p className="text-xs" style={{ color: c.textSecondary }}>
-                  {op.goal}
-                </p>
-              </motion.button>
+              <ScrollRevealCard key={op.name} delay={i * 0.05}>
+                <motion.button
+                  type="button"
+                  whileHover={{ y: -2, scale: 1.01 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => {
+                    playGameSound('tap');
+                    setActiveOpeningIdx(i);
+                  }}
+                  className="w-full text-left rounded-3xl border-2 border-b-[4px] p-4 space-y-1.5 kid-btn-press"
+                  style={{
+                    backgroundColor: active ? op.tint : c.surface,
+                    borderColor: active ? op.border : c.border,
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display text-sm font-bold" style={{ color: c.textPrimary }}>
+                      {op.name}
+                    </span>
+                    <span
+                      className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 ${
+                        active ? 'animate-sigaram-hop' : ''
+                      }`}
+                      style={{
+                        backgroundColor: op.iconBg,
+                        color: '#081331',
+                      }}
+                    >
+                      <Crown className="w-3.5 h-3.5" />
+                    </span>
+                  </div>
+                  <p className="font-mono-tabular text-xs font-bold" style={{ color: c.blueAccent }}>
+                    {op.moves}
+                  </p>
+                  <p className="text-xs" style={{ color: c.textSecondary }}>
+                    {op.goal}
+                  </p>
+                </motion.button>
+              </ScrollRevealCard>
             );
           })}
         </div>
@@ -1712,35 +1771,41 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
           'Tap any classic game to inspect its PGN',
           Library,
           c.skySoft,
-          c.skyInk
+          c.skyInk,
+          '♖'
         )}
         <div className="space-y-2.5">
-          {FAMOUS_GAMES.map((fg) => (
-            <button
-              key={fg.id}
-              type="button"
-              onClick={() => {
-                onSelectGameForReview(fg);
-                onNavigate('pgn-viewer');
-              }}
-              className="w-full text-left rounded-3xl border-2 border-b-[4px] p-4 flex items-center justify-between gap-3 kid-btn-press"
-              style={{ backgroundColor: c.surface, borderColor: c.border }}
-            >
-              <div>
-                <p className="font-display text-sm font-bold" style={{ color: c.textPrimary }}>
-                  {fg.players}
-                </p>
-                <p className="text-xs mt-0.5 font-semibold" style={{ color: c.goldInk }}>
-                  {fg.event} · {fg.year}
-                </p>
-              </div>
-              <span
-                className="px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0"
-                style={{ backgroundColor: c.skySoft, borderColor: c.skyBorder, color: c.blueAccent }}
+          {FAMOUS_GAMES.map((fg, fgIdx) => (
+            <ScrollRevealCard key={fg.id} delay={fgIdx * 0.05}>
+              <motion.button
+                type="button"
+                whileHover={{ y: -2, scale: 1.01 }}
+                whileTap={{ scale: 0.96 }}
+                onClick={() => {
+                  playGameSound('nav');
+                  onSelectGameForReview(fg);
+                  onNavigate('pgn-viewer');
+                }}
+                className="w-full text-left rounded-3xl border-2 border-b-[4px] p-4 flex items-center justify-between gap-3 kid-btn-press"
+                style={{ backgroundColor: c.surface, borderColor: c.border }}
               >
-                Open PGN
-              </span>
-            </button>
+                <div>
+                  <p className="font-display text-sm font-bold" style={{ color: c.textPrimary }}>
+                    {fg.players}
+                  </p>
+                  <p className="text-xs mt-0.5 font-semibold inline-flex items-center gap-1" style={{ color: c.goldInk }}>
+                    <Coins className="w-3 h-3 animate-sigaram-coin" style={{ color: c.primary }} />
+                    <span>{fg.event} · {fg.year}</span>
+                  </p>
+                </div>
+                <span
+                  className="px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0"
+                  style={{ backgroundColor: c.skySoft, borderColor: c.skyBorder, color: c.blueAccent }}
+                >
+                  Open PGN
+                </span>
+              </motion.button>
+            </ScrollRevealCard>
           ))}
         </div>
       </div>
@@ -1758,51 +1823,62 @@ export const DashboardSubViews: React.FC<DashboardSubViewsProps> = ({
         isFamous ? `${activeReview.players} · ${activeReview.event}` : `${activeReview.opponent} · ${activeReview.date}`,
         ClipboardList,
         c.berrySoft,
-        c.berryInk
+        c.berryInk,
+        '♔'
       )}
-      <div
-        className="rounded-3xl border-2 p-4 space-y-3 shadow-xs"
-        style={{ backgroundColor: c.surface, borderColor: c.border }}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <ClipboardList className="w-4 h-4" style={{ color: c.blueAccent }} />
-            <span className="font-display text-xs font-bold" style={{ color: c.textPrimary }}>
-              {activeReview.opening}
-            </span>
-          </div>
-          {!isFamous && (
-            <span className="text-xs font-extrabold" style={{ color: c.goldInk }}>
-              {activeReview.result}
-              {activeReview.accuracy ? ` · ${activeReview.accuracy}` : ''}
-            </span>
-          )}
-        </div>
-
+      <ScrollRevealCard>
         <div
-          className="rounded-2xl p-3 font-mono-tabular text-xs leading-relaxed border-2"
-          style={{
-            backgroundColor: c.canvas,
-            borderColor: c.border,
-            color: c.textPrimary,
-          }}
+          className="rounded-3xl border-2 p-4 space-y-3 shadow-xs"
+          style={{ backgroundColor: c.surface, borderColor: c.border }}
         >
-          {activeReview.pgn}
-        </div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ClipboardList className="w-4 h-4 animate-sigaram-wobble" style={{ color: c.blueAccent }} />
+              <span className="font-display text-xs font-bold" style={{ color: c.textPrimary }}>
+                {activeReview.opening}
+              </span>
+            </div>
+            {!isFamous && (
+              <span className="text-xs font-extrabold inline-flex items-center gap-1" style={{ color: c.goldInk }}>
+                <Coins className="w-3 h-3 animate-sigaram-coin" style={{ color: c.primary }} />
+                <span>
+                  {activeReview.result}
+                  {activeReview.accuracy ? ` · ${activeReview.accuracy}` : ''}
+                </span>
+              </span>
+            )}
+          </div>
 
-        <button
-          type="button"
-          onClick={() => onNavigate('opening-trainer')}
-          className="w-full min-h-[48px] rounded-2xl border-b-[4px] font-display font-bold text-xs kid-btn-press"
-          style={{
-            backgroundColor: c.primary,
-            borderColor: c.primaryBorder,
-            color: c.primaryText,
-          }}
-        >
-          Practice This Opening in Opening Trainer →
-        </button>
-      </div>
+          <div
+            className="rounded-2xl p-3 font-mono-tabular text-xs leading-relaxed border-2"
+            style={{
+              backgroundColor: c.canvas,
+              borderColor: c.border,
+              color: c.textPrimary,
+            }}
+          >
+            {activeReview.pgn}
+          </div>
+
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.015 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => {
+              playGameSound('coin');
+              onNavigate('opening-trainer');
+            }}
+            className="w-full min-h-[48px] rounded-2xl border-b-[4px] font-display font-bold text-xs kid-btn-press"
+            style={{
+              backgroundColor: c.primary,
+              borderColor: c.primaryBorder,
+              color: c.primaryText,
+            }}
+          >
+            Practice This Opening in Opening Trainer →
+          </motion.button>
+        </div>
+      </ScrollRevealCard>
     </div>
   );
 };

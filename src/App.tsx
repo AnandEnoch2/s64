@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BLUE_GOLD_WHITE_PALETTE, Language } from './data/palettes';
 import { MobileLoginScreen } from './components/MobileLoginScreen';
+import { TapReactionLayer } from './components/GameMotion';
 
 export default function App() {
   const [language, setLanguage] = useState<Language>('en');
@@ -24,12 +25,14 @@ export default function App() {
           boxShadow: '0 24px 60px -12px rgba(2, 6, 23, 0.85), 0 0 0 1px rgba(255, 212, 77, 0.22)',
         }}
       >
-        <MobileLoginScreen
-          language={language}
-          onToggleLanguage={() =>
-            setLanguage((prev) => (prev === 'en' ? 'ta' : 'en'))
-          }
-        />
+        <TapReactionLayer>
+          <MobileLoginScreen
+            language={language}
+            onToggleLanguage={() =>
+              setLanguage((prev) => (prev === 'en' ? 'ta' : 'en'))
+            }
+          />
+        </TapReactionLayer>
       </div>
     </div>
   );

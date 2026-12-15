@@ -2,19 +2,27 @@
 
 @layer base {
   :root {
-    --font-display: 'Fredoka', 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
-    --font-body: 'Plus Jakarta Sans', 'Noto Sans Tamil', sans-serif;
+    --font-display: 'Bricolage Grotesque', 'Noto Sans Tamil', sans-serif;
+    --font-body: 'Outfit', 'Noto Sans Tamil', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
   }
 
   body {
     font-family: var(--font-body);
+    letter-spacing: 0.008em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input, textarea {
+    user-select: text;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 
   .font-mono-tabular {
@@ -23,12 +31,19 @@
   }
 }
 
-/* Tactile kids 3D button press utility */
+/* Tactile kids 3D button press & spring hover utility */
 .kid-btn-press {
-  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease, filter 140ms ease;
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease,
+    filter 160ms ease;
+}
+.kid-btn-press:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
 }
 .kid-btn-press:active:not(:disabled) {
-  transform: translateY(2px) scale(0.985);
+  transform: translateY(2px) scale(0.955);
 }
 
 /* Gentle continuous playful keyframe animations (compositor-only) */
@@ -37,7 +52,7 @@
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-5px);
+    transform: translateY(-6px);
   }
 }
 
@@ -47,7 +62,7 @@
     opacity: 0.85;
   }
   50% {
-    transform: scale(1.18) rotate(10deg);
+    transform: scale(1.22) rotate(12deg);
     opacity: 1;
   }
 }
@@ -63,19 +78,19 @@
 
 @keyframes sigaram-wobble {
   0%, 100% {
-    transform: rotate(-3deg);
+    transform: rotate(-4deg);
   }
   50% {
-    transform: rotate(3deg);
+    transform: rotate(4deg);
   }
 }
 
 @keyframes sigaram-float-slow {
   0%, 100% {
-    transform: translateY(0px) rotate(-4deg);
+    transform: translateY(0px) rotate(-5deg);
   }
   50% {
-    transform: translateY(-7px) rotate(4deg);
+    transform: translateY(-9px) rotate(5deg);
   }
 }
 
@@ -85,8 +100,8 @@
     transform: scale(0.96);
   }
   50% {
-    opacity: 0.8;
-    transform: scale(1.06);
+    opacity: 0.85;
+    transform: scale(1.08);
   }
 }
 
@@ -94,11 +109,11 @@
   0%, 100% {
     transform: translateY(0px) scale(1);
   }
-  40% {
-    transform: translateY(-6px) scale(1.06);
+  35% {
+    transform: translateY(-8px) scale(1.09);
   }
   65% {
-    transform: translateY(-2px) scale(0.98);
+    transform: translateY(-2px) scale(0.97);
   }
 }
 
@@ -107,7 +122,45 @@
     transform: rotate(-6deg) scale(1);
   }
   50% {
-    transform: rotate(8deg) scale(1.12);
+    transform: rotate(10deg) scale(1.14);
+  }
+}
+
+@keyframes sigaram-jump-coin {
+  0%, 100% {
+    transform: translateY(0px) rotateY(0deg) scale(1);
+  }
+  25% {
+    transform: translateY(-7px) rotateY(14deg) scale(1.08);
+  }
+  50% {
+    transform: translateY(-2px) rotateY(-10deg) scale(0.98);
+  }
+  75% {
+    transform: translateY(-5px) rotateY(8deg) scale(1.05);
+  }
+}
+
+@keyframes sigaram-knight-gallop {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  30% {
+    transform: translateY(-8px) rotate(-8deg) scale(1.08);
+  }
+  60% {
+    transform: translateY(-2px) rotate(5deg) scale(0.97);
+  }
+}
+
+@keyframes sigaram-drift-chess {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0px) rotate(-6deg);
+    opacity: 0.14;
+  }
+  50% {
+    transform: translate3d(6px, -14px, 0px) rotate(8deg);
+    opacity: 0.28;
   }
 }
 
@@ -124,23 +177,35 @@
 }
 
 .animate-sigaram-twinkle {
-  animation: sigaram-twinkle 2.6s ease-in-out infinite;
+  animation: sigaram-twinkle 2.5s ease-in-out infinite;
 }
 
 .animate-sigaram-shimmer {
-  animation: sigaram-shimmer 4.2s ease-in-out infinite;
+  animation: sigaram-shimmer 3.8s ease-in-out infinite;
 }
 
 .animate-sigaram-wobble {
-  animation: sigaram-wobble 3.4s ease-in-out infinite;
+  animation: sigaram-wobble 3.1s ease-in-out infinite;
 }
 
 .animate-sigaram-hop {
-  animation: sigaram-hop 2.4s ease-in-out infinite;
+  animation: sigaram-hop 2.2s ease-in-out infinite;
 }
 
 .animate-sigaram-pop-spin {
-  animation: sigaram-pop-spin 3.2s ease-in-out infinite;
+  animation: sigaram-pop-spin 3s ease-in-out infinite;
+}
+
+.animate-sigaram-coin {
+  animation: sigaram-jump-coin 2.6s ease-in-out infinite;
+}
+
+.animate-sigaram-gallop {
+  animation: sigaram-knight-gallop 2.4s ease-in-out infinite;
+}
+
+.animate-sigaram-drift {
+  animation: sigaram-drift-chess 5.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -151,7 +216,10 @@
   .animate-sigaram-shimmer,
   .animate-sigaram-wobble,
   .animate-sigaram-hop,
-  .animate-sigaram-pop-spin {
+  .animate-sigaram-pop-spin,
+  .animate-sigaram-coin,
+  .animate-sigaram-gallop,
+  .animate-sigaram-drift {
     animation: none;
   }
   .kid-btn-press {

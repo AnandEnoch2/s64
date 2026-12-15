@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Coins,
   Crown,
   Globe,
   Handshake,
@@ -21,6 +22,7 @@ import {
   EndgameCategoryId,
   EndgameLessonItem,
 } from '../data/dashboardData';
+import { playGameSound, ScrollRevealCard } from './GameMotion';
 
 interface EndgameLabViewProps {
   language: Language;
@@ -89,13 +91,17 @@ export const EndgameLabView: React.FC<EndgameLabViewProps> = ({
       '4-5': { glyph: '♔', white: true },
     });
     setStepPlayed(true);
+    playGameSound('win');
   };
 
   const handlePracticeSquareTap = (row: number, col: number) => {
     const key = `${row}-${col}`;
     const cell = practiceBoard[key];
     if (!selectedSquare) {
-      if (cell?.white) setSelectedSquare(key);
+      if (cell?.white) {
+        setSelectedSquare(key);
+        playGameSound('tap');
+      }
       return;
     }
     if (selectedSquare === key) {
@@ -109,6 +115,7 @@ export const EndgameLabView: React.FC<EndgameLabViewProps> = ({
     }
     if (cell?.white) {
       setSelectedSquare(key);
+      playGameSound('tap');
     } else {
       setSelectedSquare(null);
     }
@@ -163,10 +170,19 @@ export const EndgameLabView: React.FC<EndgameLabViewProps> = ({
           >
             <Crown className="w-5 h-5" />
           </div>
-          <div className="min-w-0">
-            <h1 className="font-display text-xl font-bold leading-tight" style={{ color: c.textPrimary }}>
-              {language === 'en' ? 'Endgame Lab' : 'இறுதி ஆட்டப் பயிற்சி'}
-            </h1>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center justify-between gap-2">
+              <h1 className="font-display text-xl font-bold leading-tight" style={{ color: c.textPrimary }}>
+                {language === 'en' ? 'Endgame Lab' : 'இறுதி ஆட்டப் பயிற்சி'}
+              </h1>
+              <span
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-xl border text-[10px] font-mono-tabular font-extrabold shrink-0"
+                style={{ backgroundColor: c.accentSoft, borderColor: c.goldBorder, color: c.goldInk }}
+              >
+                <Coins className="w-3 h-3 animate-sigaram-coin" style={{ color: c.primary }} />
+                <span>+15 XP</span>
+              </span>
+            </div>
             <p className="text-xs font-medium leading-snug mt-0.5" style={{ color: c.textSecondary }}>
               {language === 'en'
                 ? 'Learn the endgames every player must know — watch each move explained, then play it yourself.'
@@ -177,57 +193,69 @@ export const EndgameLabView: React.FC<EndgameLabViewProps> = ({
       </div>
 
       {/* Continue · Your Next Lesson & Daily Review Cards */}
-      <div className="grid grid-cols-1 gap-2.5">
-        <motion.button
-          type="button"
-          whileHover={{ y: -1 }}
-          onClick={() => openLessonPractice(nextLesson)}
-          className="relative overflow-hidden w-full rounded-3xl border-2 border-b-[4px] p-3.5 text-left kid-btn-press shadow-xs"
-          style={{
-            backgroundColor: c.primary,
-            borderColor: c.primaryBorder,
-            color: c.primaryText,
-          }}
-        >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-sigaram-shimmer"
-          />
-          <p className="text-[10px] font-extrabold tracking-wider flex items-center gap-1 opacity-85">
-            <Play className="w-3 h-3 fill-current" />
-            <span>CONTINUE · YOUR NEXT LESSON</span>
-          </p>
-          <p className="font-display text-base font-bold mt-1 leading-snug">
-            {nextLesson.title}
-          </p>
-          <p className="text-xs font-semibold opacity-85 mt-0.5">
-            Checkmate with King and Queen
-          </p>
-        </motion.button>
-
-        <motion.button
-          type="button"
-          whileHover={{ y: -1 }}
-          onClick={() => openLessonPractice(ENDGAME_CATEGORIES[0].topics[0].lessons[2])}
-          className="w-full rounded-3xl border-2 border-b-[4px] p-3.5 text-left kid-btn-press shadow-xs"
-          style={{
-            background: `linear-gradient(135deg, ${c.heroBg} 0%, ${c.heroBoardDark} 100%)`,
-            borderColor: c.goldBright,
-            color: '#FFFFFF',
-          }}
-        >
-          <p
-            className="text-[10px] font-extrabold tracking-wider flex items-center gap-1"
-            style={{ color: c.goldBright }}
+      <ScrollRevealCard>
+        <div className="grid grid-cols-1 gap-2.5">
+          <motion.button
+            type="button"
+            whileHover={{ y: -2, scale: 1.01 }}
+            whileTap={{ scale: 0.96 }}
+            onClick={() => openLessonPractice(nextLesson)}
+            className="relative overflow-hidden w-full rounded-3xl border-2 border-b-[4px] p-3.5 text-left kid-btn-press shadow-xs"
+            style={{
+              backgroundColor: c.primary,
+              borderColor: c.primaryBorder,
+              color: c.primaryText,
+            }}
           >
-            <RotateCw className="w-3 h-3 animate-sigaram-pop-spin" />
-            <span>DAILY REVIEW · 1</span>
-          </p>
-          <p className="font-display text-sm font-bold text-white mt-1">
-            Mixed lessons from different topics
-          </p>
-        </motion.button>
-      </div>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-sigaram-shimmer"
+            />
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-[10px] font-extrabold tracking-wider flex items-center gap-1 opacity-85">
+                <Play className="w-3 h-3 fill-current" />
+                <span>CONTINUE · YOUR NEXT LESSON</span>
+              </p>
+              <span className="text-base leading-none animate-sigaram-gallop" aria-hidden="true">
+                ♕
+              </span>
+            </div>
+            <p className="font-display text-base font-bold mt-1 leading-snug">
+              {nextLesson.title}
+            </p>
+            <p className="text-xs font-semibold opacity-85 mt-0.5">
+              Checkmate with King and Queen
+            </p>
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileHover={{ y: -2, scale: 1.01 }}
+            whileTap={{ scale: 0.96 }}
+            onClick={() => openLessonPractice(ENDGAME_CATEGORIES[0].topics[0].lessons[2])}
+            className="w-full rounded-3xl border-2 border-b-[4px] p-3.5 text-left kid-btn-press shadow-xs"
+            style={{
+              background: `linear-gradient(135deg, ${c.heroBg} 0%, ${c.heroBoardDark} 100%)`,
+              borderColor: c.goldBright,
+              color: '#FFFFFF',
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p
+                className="text-[10px] font-extrabold tracking-wider flex items-center gap-1"
+                style={{ color: c.goldBright }}
+              >
+                <RotateCw className="w-3 h-3 animate-sigaram-pop-spin" />
+                <span>DAILY REVIEW · 1</span>
+              </p>
+              <Coins className="w-4 h-4 animate-sigaram-coin" style={{ color: c.goldBright }} />
+            </div>
+            <p className="font-display text-sm font-bold text-white mt-1">
+              Mixed lessons from different topics
+            </p>
+          </motion.button>
+        </div>
+      </ScrollRevealCard>
 
       {/* Guidance Caption */}
       <p className="text-[11px] font-medium px-0.5" style={{ color: c.textSecondary }}>
@@ -329,7 +357,7 @@ export const EndgameLabView: React.FC<EndgameLabViewProps> = ({
 
       {/* Topic Accordions */}
       <div className="space-y-3">
-        {currentCategory.topics.map((topic) => {
+        {currentCategory.topics.map((topic, tIdx) => {
           const isOpen = Boolean(expandedTopics[topic.id]);
           const filteredLessons =
             outcomeFilter === 'all'
@@ -340,17 +368,17 @@ export const EndgameLabView: React.FC<EndgameLabViewProps> = ({
           const pct = Math.round((topicMastered / topic.totalLessons) * 100);
 
           return (
-            <div
-              key={topic.id}
-              className="rounded-3xl border-2 overflow-hidden shadow-xs"
-              style={{ backgroundColor: c.surface, borderColor: c.border }}
-            >
-              {/* Accordion Header */}
-              <button
-                type="button"
-                onClick={() => toggleTopic(topic.id)}
-                className="w-full p-3.5 text-left flex items-center justify-between gap-3 transition-colors hover:bg-white/5"
+            <ScrollRevealCard key={topic.id} delay={Math.min(tIdx * 0.05, 0.25)}>
+              <div
+                className="rounded-3xl border-2 overflow-hidden shadow-xs"
+                style={{ backgroundColor: c.surface, borderColor: c.border }}
               >
+                {/* Accordion Header */}
+                <button
+                  type="button"
+                  onClick={() => toggleTopic(topic.id)}
+                  className="w-full p-3.5 text-left flex items-center justify-between gap-3 transition-colors hover:bg-white/5"
+                >
                 <div className="min-w-0 flex-1 space-y-2">
                   <div>
                     <h2 className="font-display text-sm font-bold" style={{ color: c.textPrimary }}>
@@ -474,7 +502,8 @@ export const EndgameLabView: React.FC<EndgameLabViewProps> = ({
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+              </div>
+            </ScrollRevealCard>
           );
         })}
       </div>
@@ -564,10 +593,21 @@ export const EndgameLabView: React.FC<EndgameLabViewProps> = ({
                           : '#102454',
                       }}
                     >
-                      {cell?.glyph && <span>{cell.glyph}</span>}
+                      {cell?.glyph && (
+                        <motion.span
+                          key={`${key}-${cell.glyph}`}
+                          initial={{ scale: 0.72, y: -4 }}
+                          animate={{ scale: 1, y: 0 }}
+                          transition={{ type: 'spring', stiffness: 440, damping: 20 }}
+                        >
+                          {cell.glyph}
+                        </motion.span>
+                      )}
                       {isTarget && (
-                        <span
-                          className="absolute w-3 h-3 rounded-full pointer-events-none animate-ping"
+                        <motion.span
+                          animate={{ scale: [0.85, 1.25, 0.85], opacity: [0.9, 0.4, 0.9] }}
+                          transition={{ repeat: Infinity, duration: 1.2, ease: 'easeInOut' }}
+                          className="w-3.5 h-3.5 rounded-full pointer-events-none"
                           style={{ backgroundColor: c.goldBright }}
                         />
                       )}
@@ -602,9 +642,12 @@ export const EndgameLabView: React.FC<EndgameLabViewProps> = ({
                   <span>{stepPlayed ? 'Move Explained!' : 'Watch Move'}</span>
                 </button>
 
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.94 }}
                   onClick={() => {
+                    playGameSound('win');
                     setMasteredIds((prev) => ({ ...prev, [activeLesson.id]: true }));
                     setActiveLesson(null);
                   }}
@@ -617,7 +660,7 @@ export const EndgameLabView: React.FC<EndgameLabViewProps> = ({
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>Mark Mastered</span>
-                </button>
+                </motion.button>
               </div>
             </motion.div>
           </motion.div>

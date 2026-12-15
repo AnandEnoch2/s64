@@ -7,6 +7,14 @@ const config: CapacitorConfig = {
   android: {
     backgroundColor: '#081331',
   },
+  plugins: {
+    SystemBars: {
+      insetsHandling: 'native',
+      initialViewportFitValueHint: 'contain',
+      style: 'DARK',
+      hidden: false,
+    },
+  },
 };
 
 export default config;

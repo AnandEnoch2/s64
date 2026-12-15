@@ -4,6 +4,7 @@ import {
   ChevronDown,
   ChevronUp,
   ClipboardList,
+  Coins,
   Crown,
   GraduationCap,
   Home,
@@ -134,9 +135,11 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                   <motion.button
                     key={item.id}
                     type="button"
-                    initial={{ opacity: 0, x: -12 }}
+                    initial={{ opacity: 0, x: -14 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.03, type: 'spring', stiffness: 320, damping: 24 }}
+                    transition={{ delay: idx * 0.035, type: 'spring', stiffness: 320, damping: 24 }}
+                    whileHover={{ x: 4 }}
+                    whileTap={{ scale: 0.96 }}
                     onClick={() => handleNav(item.id)}
                     className="relative w-full min-h-[48px] px-2.5 rounded-2xl flex items-center gap-3 text-left border-2 kid-btn-press"
                     style={{
@@ -147,11 +150,12 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                   >
                     <span
                       className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                        active ? 'animate-sigaram-hop' : ''
+                        active ? 'animate-sigaram-gallop' : 'animate-sigaram-float'
                       }`}
                       style={{
                         backgroundColor: active ? c.primary : item.tileBg,
                         color: active ? c.primaryText : item.tileColor,
+                        animationDelay: `${idx * 0.15}s`,
                       }}
                     >
                       <Icon className="w-4 h-4" />
@@ -164,6 +168,9 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                     >
                       {language === 'en' ? item.label : item.labelTa}
                     </span>
+                    {active && (
+                      <Coins className="w-3.5 h-3.5 ml-auto shrink-0 animate-sigaram-coin" style={{ color: c.goldBright }} />
+                    )}
                   </motion.button>
                 );
               })}
@@ -193,13 +200,15 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                       transition={{ duration: 0.18 }}
                       className="mt-1 space-y-1.5 overflow-hidden"
                     >
-                      {toolsItems.map((item) => {
+                      {toolsItems.map((item, idx) => {
                         const Icon = item.icon;
                         const active = activeSection === item.id;
                         return (
-                          <button
+                          <motion.button
                             key={item.id}
                             type="button"
+                            whileHover={{ x: 4 }}
+                            whileTap={{ scale: 0.96 }}
                             onClick={() => handleNav(item.id)}
                             className="w-full min-h-[46px] px-2.5 rounded-2xl flex items-center gap-3 text-left border-2 kid-btn-press"
                             style={{
@@ -209,10 +218,13 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                             }}
                           >
                             <span
-                              className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
+                              className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                                active ? 'animate-sigaram-gallop' : 'animate-sigaram-wobble'
+                              }`}
                               style={{
                                 backgroundColor: active ? c.primary : item.tileBg,
                                 color: active ? c.primaryText : item.tileColor,
+                                animationDelay: `${idx * 0.2}s`,
                               }}
                             >
                               <Icon className="w-4 h-4" />
@@ -225,7 +237,7 @@ export const MobileMenuDrawer: React.FC<MobileMenuDrawerProps> = ({
                             >
                               {language === 'en' ? item.label : item.labelTa}
                             </span>
-                          </button>
+                          </motion.button>
                         );
                       })}
                     </motion.div>

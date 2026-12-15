@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Bell,
   BookOpen,
   CheckCircle2,
   ChevronRight,
+  Coins,
   Crown,
   Flame,
   Gamepad2,
@@ -43,6 +44,13 @@ import { SigaramCrest, SigaramOfficialLogo } from './SigaramLogo';
 import { MobileMenuDrawer } from './MobileMenuDrawer';
 import { DashboardSubViews } from './DashboardSubViews';
 import { SigaramAiFab } from './SigaramAiFab';
+import {
+  FloatingChessSky,
+  playGameSound,
+  ScrollProgressBar,
+  ScrollRevealCard,
+  setGlobalGameSoundEnabled,
+} from './GameMotion';
 
 interface MobileDashboardProps {
   userName: string;
@@ -60,6 +68,7 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
   onSignOut,
 }) => {
   const c = BLUE_GOLD_WHITE_PALETTE;
+  const mainRef = useRef<HTMLElement>(null);
 
   const [activeSection, setActiveSection] = useState<NavSectionId>('home');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -73,6 +82,18 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
   const [infoSheet, setInfoSheet] = useState<'none' | 'whats-new' | 'notifications' | 'account'>(
     'none'
   );
+
+  useEffect(() => {
+    setGlobalGameSoundEnabled(soundEnabled);
+  }, [soundEnabled]);
+
+  const navigateToSection = (next: NavSectionId) => {
+    if (next !== activeSection) {
+      playGameSound('nav');
+    }
+    setActiveSection(next);
+    mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   // Build SVG path for Rating History chart (Sep 10 -> Oct 27)
   const chartWidth = 280;
@@ -162,6 +183,8 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
         color: c.textPrimary,
       }}
     >
+      <FloatingChessSky />
+
       {/* Top App Bar (54px) */}
       <header
         className="sticky top-0 z-20 flex items-center justify-between px-2.5 h-[54px] shrink-0 border-b-2"
@@ -171,16 +194,17 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
         }}
       >
         <div className="flex items-center gap-1.5 min-w-0">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.9, rotate: -6 }}
             onClick={() => setMenuOpen(true)}
             aria-label="Open menu"
             className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-2xl text-white hover:bg-white/15 kid-btn-press"
           >
             <Menu className="w-5 h-5" />
-          </button>
+          </motion.button>
           <span
-            className="font-display text-sm font-bold tracking-wider whitespace-nowrap truncate"
+            className="font-display text-sm font-extrabold tracking-wider whitespace-nowrap truncate"
             style={{ color: c.goldBright }}
           >
             {sectionLabels[activeSection]}
@@ -189,7 +213,8 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
 
         <div className="flex items-center gap-1 shrink-0">
           {/* Playful Lvl 1 & 3d streak pill */}
-          <div
+          <motion.div
+            whileTap={{ scale: 0.94 }}
             className="flex items-center gap-1 px-2 py-1 rounded-xl text-[11px] font-bold font-mono-tabular border"
             style={{
               backgroundColor: 'rgba(255,255,255,0.12)',
@@ -197,14 +222,16 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
               color: '#FFFFFF',
             }}
           >
+            <Coins className="w-3 h-3 animate-sigaram-coin" style={{ color: c.goldBright }} />
             <span>Lvl 1</span>
             <span aria-hidden="true">·</span>
-            <Flame className="w-3 h-3 animate-sigaram-twinkle" style={{ color: '#FB923C' }} />
+            <Flame className="w-3 h-3 animate-sigaram-hop" style={{ color: '#FB923C' }} />
             <span style={{ color: c.goldBright }}>3d</span>
-          </div>
+          </motion.div>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.88 }}
             onClick={() => setSoundEnabled((prev) => !prev)}
             aria-label={soundEnabled ? 'Mute sound' : 'Unmute sound'}
             className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-white/90 hover:bg-white/15 kid-btn-press"
@@ -214,15 +241,16 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
             ) : (
               <VolumeX className="w-4 h-4" />
             )}
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.88 }}
             onClick={() => setInfoSheet('notifications')}
             aria-label="Notifications"
             className="relative min-w-[38px] min-h-[38px] flex items-center justify-center rounded-xl text-white/90 hover:bg-white/15 kid-btn-press"
           >
-            <Bell className="w-4 h-4" />
+            <Bell className="w-4 h-4 animate-sigaram-wobble" />
             <span
               className="absolute top-1 right-1 w-4 h-4 rounded-full text-[9px] font-extrabold flex items-center justify-center border"
               style={{
@@ -233,10 +261,11 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
             >
               3
             </span>
-          </button>
+          </motion.button>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.9 }}
             onClick={() => setInfoSheet('account')}
             aria-label="Student profile"
             className="min-w-[36px] min-h-[36px] w-9 h-9 rounded-2xl font-display text-sm font-bold flex items-center justify-center ml-0.5 border-2 kid-btn-press shadow-xs"
@@ -247,20 +276,22 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
             }}
           >
             {userName.charAt(0).toUpperCase()}
-          </button>
+          </motion.button>
         </div>
       </header>
 
+      <ScrollProgressBar containerRef={mainRef} />
+
       {/* Scrollable Dashboard Content */}
-      <main className="flex-1 overflow-y-auto no-scrollbar px-3.5 pt-3.5 pb-32 space-y-4">
+      <main ref={mainRef} className="relative z-10 flex-1 overflow-y-auto no-scrollbar px-3.5 pt-3.5 pb-32 space-y-4">
         <AnimatePresence mode="wait">
           {activeSection !== 'home' ? (
             <motion.div
               key={activeSection}
-              initial={{ opacity: 0, y: 12, scale: 0.99 }}
+              initial={{ opacity: 0, y: 14, scale: 0.985 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ type: 'spring', stiffness: 330, damping: 26 }}
             >
               <DashboardSubViews
                 section={activeSection}
@@ -268,10 +299,13 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
                 onToggleLanguage={onToggleLanguage}
                 selectedGameForReview={selectedReviewGame}
                 onSelectGameForReview={setSelectedReviewGame}
-                onBackHome={() => setActiveSection('home')}
-                onNavigate={setActiveSection}
+                onBackHome={() => navigateToSection('home')}
+                onNavigate={navigateToSection}
                 aiWins={aiWins}
-                onIncrementAiWin={() => setAiWins((w) => Math.min(3, w + 1))}
+                onIncrementAiWin={() => {
+                  playGameSound('win');
+                  setAiWins((w) => Math.min(3, w + 1));
+                }}
               />
             </motion.div>
           ) : (
@@ -445,15 +479,16 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
                   {/* Colorful 3 Journey KPI Tiles */}
                   <div className="grid grid-cols-3 gap-2">
                     <motion.div
-                      whileHover={{ y: -2 }}
-                      className="rounded-2xl p-2.5 border"
+                      whileHover={{ y: -3, scale: 1.03 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="rounded-2xl p-2.5 border cursor-pointer"
                       style={{
                         backgroundColor: 'rgba(249, 115, 22, 0.22)',
                         borderColor: 'rgba(253, 186, 116, 0.5)',
                       }}
                     >
                       <div className="flex items-center gap-1.5">
-                        <Flame className="w-4 h-4 shrink-0 animate-sigaram-twinkle" style={{ color: '#FDBA74' }} />
+                        <Flame className="w-4 h-4 shrink-0 animate-sigaram-hop" style={{ color: '#FDBA74' }} />
                         <span className="font-mono-tabular text-base font-extrabold text-white">
                           3
                         </span>
@@ -462,32 +497,34 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
                     </motion.div>
 
                     <motion.div
-                      whileHover={{ y: -2 }}
-                      className="rounded-2xl p-2.5 border"
+                      whileHover={{ y: -3, scale: 1.03 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="rounded-2xl p-2.5 border cursor-pointer"
                       style={{
                         backgroundColor: 'rgba(255, 212, 77, 0.2)',
                         borderColor: 'rgba(255, 212, 77, 0.55)',
                       }}
                     >
                       <div className="flex items-center gap-1">
-                        <Star className="w-3.5 h-3.5 shrink-0 fill-current" style={{ color: c.goldBright }} />
+                        <Coins className="w-3.5 h-3.5 shrink-0 animate-sigaram-coin" style={{ color: c.goldBright }} />
                         <span className="font-mono-tabular text-sm font-extrabold text-white truncate">
                           600<span className="text-[10px] font-normal text-white/80">/600</span>
                         </span>
                       </div>
-                      <p className="text-[10px] font-bold text-white/85 mt-1">LEVEL XP</p>
+                      <p className="text-[10px] font-bold text-white/85 mt-1">LEVEL COINS</p>
                     </motion.div>
 
                     <motion.div
-                      whileHover={{ y: -2 }}
-                      className="rounded-2xl p-2.5 border"
+                      whileHover={{ y: -3, scale: 1.03 }}
+                      whileTap={{ scale: 0.95 }}
+                      className="rounded-2xl p-2.5 border cursor-pointer"
                       style={{
                         backgroundColor: 'rgba(14, 165, 233, 0.24)',
                         borderColor: 'rgba(125, 211, 252, 0.55)',
                       }}
                     >
                       <div className="flex items-center gap-1.5">
-                        <Gamepad2 className="w-4 h-4 shrink-0" style={{ color: '#7DD3FC' }} />
+                        <Gamepad2 className="w-4 h-4 shrink-0 animate-sigaram-gallop" style={{ color: '#7DD3FC' }} />
                         <span className="font-mono-tabular text-base font-extrabold text-white">
                           821
                         </span>
@@ -578,380 +615,407 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
               {/* 3. Level Progress & Rating History Cards */}
               <section className="grid grid-cols-1 gap-3">
                 {/* Lvl 1 -> Level 2 Gates */}
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.08, type: 'spring', stiffness: 300, damping: 24 }}
-                  className="rounded-3xl border-2 p-4 space-y-3 shadow-xs"
-                  style={{ backgroundColor: c.surface, borderColor: c.border }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-display text-sm font-bold" style={{ color: c.blueAccent }}>
-                      Lvl 1 → Level 2
-                    </span>
-                    <span className="font-mono-tabular text-xs font-extrabold" style={{ color: c.goldInk }}>
-                      {gatesCompleted}/3 GATES
-                    </span>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div
-                      className="w-full h-3 rounded-full overflow-hidden p-0.5"
-                      style={{ backgroundColor: c.surfaceSubtle }}
-                    >
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${levelProgressPct}%` }}
-                        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                        className="h-full rounded-full"
-                        style={{
-                          background: `linear-gradient(90deg, ${c.primary} 0%, ${c.coral} 100%)`,
-                        }}
-                      />
+                <ScrollRevealCard>
+                  <div
+                    className="rounded-3xl border-2 p-4 space-y-3 shadow-xs"
+                    style={{ backgroundColor: c.surface, borderColor: c.border }}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-sm font-bold inline-flex items-center gap-1.5" style={{ color: c.blueAccent }}>
+                        <Crown className="w-4 h-4 animate-sigaram-wobble" style={{ color: c.goldBright }} />
+                        <span>Lvl 1 → Level 2</span>
+                      </span>
+                      <span className="font-mono-tabular text-xs font-extrabold" style={{ color: c.goldInk }}>
+                        {gatesCompleted}/3 GATES
+                      </span>
                     </div>
-                    <p className="text-[11px] font-medium" style={{ color: c.textSecondary }}>
-                      {levelProgressPct}% of the way to the next level
+
+                    <div className="space-y-1.5">
+                      <div
+                        className="w-full h-3 rounded-full overflow-hidden p-0.5"
+                        style={{ backgroundColor: c.surfaceSubtle }}
+                      >
+                        <motion.div
+                          initial={{ width: 0 }}
+                          whileInView={{ width: `${levelProgressPct}%` }}
+                          viewport={{ once: true, amount: 'some' }}
+                          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                          className="h-full rounded-full"
+                          style={{
+                            background: `linear-gradient(90deg, ${c.primary} 0%, ${c.coral} 100%)`,
+                          }}
+                        />
+                      </div>
+                      <p className="text-[11px] font-medium" style={{ color: c.textSecondary }}>
+                        {levelProgressPct}% of the way to the next level
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2">
+                      <motion.div
+                        whileHover={{ y: -2, scale: 1.03 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="rounded-2xl border-2 p-2.5 text-center"
+                        style={{ backgroundColor: c.skySoft, borderColor: c.skyBorder }}
+                      >
+                        <Swords className="w-4 h-4 mx-auto mb-1 animate-sigaram-wobble" style={{ color: c.blueAccent }} />
+                        <p className="text-[10px] font-bold" style={{ color: c.textSecondary }}>
+                          AI Wins
+                        </p>
+                        <p className="font-mono-tabular text-xs font-extrabold mt-0.5" style={{ color: c.blueAccent }}>
+                          {aiWins} / 3
+                        </p>
+                      </motion.div>
+
+                      <motion.div
+                        whileHover={{ y: -2, scale: 1.03 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="rounded-2xl border-2 p-2.5 text-center"
+                        style={{ backgroundColor: c.mintSoft, borderColor: c.mintBorder }}
+                      >
+                        <CheckCircle2 className="w-4 h-4 mx-auto mb-1 animate-sigaram-float" style={{ color: c.mint }} />
+                        <p className="text-[10px] font-bold" style={{ color: c.textSecondary }}>
+                          Puzzles
+                        </p>
+                        <p className="font-mono-tabular text-xs font-extrabold mt-0.5" style={{ color: c.mintInk }}>
+                          15 / 15
+                        </p>
+                      </motion.div>
+
+                      <motion.div
+                        whileHover={{ y: -2, scale: 1.03 }}
+                        whileTap={{ scale: 0.95 }}
+                        className="rounded-2xl border-2 p-2.5 text-center"
+                        style={{ backgroundColor: c.accentSoft, borderColor: c.goldBorder }}
+                      >
+                        <Coins className="w-4 h-4 mx-auto mb-1 animate-sigaram-coin" style={{ color: c.primary }} />
+                        <p className="text-[10px] font-bold" style={{ color: c.textSecondary }}>
+                          Coins XP
+                        </p>
+                        <p className="font-mono-tabular text-xs font-extrabold mt-0.5" style={{ color: c.goldInk }}>
+                          600 / 600
+                        </p>
+                      </motion.div>
+                    </div>
+
+                    <p className="text-[11px] font-medium" style={{ color: c.textMuted }}>
+                      Bonus: win 3 online games (1/3) — friends count too!
                     </p>
                   </div>
-
-                  <div className="grid grid-cols-3 gap-2">
-                    <div
-                      className="rounded-2xl border-2 p-2.5 text-center"
-                      style={{ backgroundColor: c.skySoft, borderColor: c.skyBorder }}
-                    >
-                      <Swords className="w-4 h-4 mx-auto mb-1 animate-sigaram-wobble" style={{ color: c.blueAccent }} />
-                      <p className="text-[10px] font-bold" style={{ color: c.textSecondary }}>
-                        AI Wins
-                      </p>
-                      <p className="font-mono-tabular text-xs font-extrabold mt-0.5" style={{ color: c.blueAccent }}>
-                        {aiWins} / 3
-                      </p>
-                    </div>
-
-                    <div
-                      className="rounded-2xl border-2 p-2.5 text-center"
-                      style={{ backgroundColor: c.mintSoft, borderColor: c.mintBorder }}
-                    >
-                      <CheckCircle2 className="w-4 h-4 mx-auto mb-1 animate-sigaram-float" style={{ color: c.mint }} />
-                      <p className="text-[10px] font-bold" style={{ color: c.textSecondary }}>
-                        Puzzles
-                      </p>
-                      <p className="font-mono-tabular text-xs font-extrabold mt-0.5" style={{ color: c.mintInk }}>
-                        15 / 15
-                      </p>
-                    </div>
-
-                    <div
-                      className="rounded-2xl border-2 p-2.5 text-center"
-                      style={{ backgroundColor: c.accentSoft, borderColor: c.goldBorder }}
-                    >
-                      <Star className="w-4 h-4 mx-auto mb-1 fill-current animate-sigaram-twinkle" style={{ color: c.primary }} />
-                      <p className="text-[10px] font-bold" style={{ color: c.textSecondary }}>
-                        Level XP
-                      </p>
-                      <p className="font-mono-tabular text-xs font-extrabold mt-0.5" style={{ color: c.goldInk }}>
-                        600 / 600
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="text-[11px] font-medium" style={{ color: c.textMuted }}>
-                    Bonus: win 3 online games (1/3) — friends count too!
-                  </p>
-                </motion.div>
+                </ScrollRevealCard>
 
                 {/* Animated Rating History Chart Card */}
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.12, type: 'spring', stiffness: 300, damping: 24 }}
-                  className="rounded-3xl border-2 p-4 space-y-2 shadow-xs"
-                  style={{ backgroundColor: c.surface, borderColor: c.border }}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <h2 className="font-display text-sm font-bold" style={{ color: c.textPrimary }}>
-                      Rating history
-                    </h2>
-                    <span
-                      className="font-mono-tabular text-[11px] font-bold"
-                      style={{ color: c.coralInk }}
-                    >
-                      ▼ 649 since Sep 10
-                    </span>
-                  </div>
-
-                  <svg
-                    viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-                    className="w-full h-20 overflow-visible"
-                    role="img"
-                    aria-label="Rating history chart from Sep 10 to Oct 27"
-                  >
-                    <line
-                      x1="8"
-                      y1={chartHeight - 10}
-                      x2={chartWidth - 8}
-                      y2={chartHeight - 10}
-                      stroke={c.border}
-                      strokeWidth="1.5"
-                    />
-                    <motion.polyline
-                      initial={{ pathLength: 0, opacity: 0.4 }}
-                      animate={{ pathLength: 1, opacity: 1 }}
-                      transition={{ duration: 0.85, ease: 'easeOut' }}
-                      fill="none"
-                      stroke={c.blueAccent}
-                      strokeWidth="3"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      points={polylinePoints}
-                    />
-                    {svgPoints.map((pt, idx) => (
-                      <motion.circle
-                        key={pt.date}
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: 0.1 + idx * 0.06, type: 'spring', stiffness: 360 }}
-                        cx={pt.x}
-                        cy={pt.y}
-                        r={idx === svgPoints.length - 1 ? 4.5 : 2.6}
-                        fill={idx === svgPoints.length - 1 ? c.primary : c.sky}
-                        stroke="#FFFFFF"
-                        strokeWidth="1"
-                      />
-                    ))}
-                  </svg>
-
+                <ScrollRevealCard delay={0.08}>
                   <div
-                    className="flex items-center justify-between text-[10px] font-mono-tabular font-semibold"
-                    style={{ color: c.textMuted }}
+                    className="rounded-3xl border-2 p-4 space-y-2 shadow-xs"
+                    style={{ backgroundColor: c.surface, borderColor: c.border }}
                   >
-                    <span>Sep 10</span>
-                    <span>Oct 27</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="font-display text-sm font-bold inline-flex items-center gap-1.5" style={{ color: c.textPrimary }}>
+                        <span className="text-base leading-none animate-sigaram-gallop" aria-hidden="true">♘</span>
+                        <span>Rating history</span>
+                      </h2>
+                      <span
+                        className="font-mono-tabular text-[11px] font-bold"
+                        style={{ color: c.coralInk }}
+                      >
+                        ▼ 649 since Sep 10
+                      </span>
+                    </div>
+
+                    <svg
+                      viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+                      className="w-full h-20 overflow-visible"
+                      role="img"
+                      aria-label="Rating history chart from Sep 10 to Oct 27"
+                    >
+                      <line
+                        x1="8"
+                        y1={chartHeight - 10}
+                        x2={chartWidth - 8}
+                        y2={chartHeight - 10}
+                        stroke={c.border}
+                        strokeWidth="1.5"
+                      />
+                      <motion.polyline
+                        initial={{ pathLength: 0, opacity: 0.4 }}
+                        whileInView={{ pathLength: 1, opacity: 1 }}
+                        viewport={{ once: true, amount: 'some' }}
+                        transition={{ duration: 0.85, ease: 'easeOut' }}
+                        fill="none"
+                        stroke={c.blueAccent}
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        points={polylinePoints}
+                      />
+                      {svgPoints.map((pt, idx) => (
+                        <motion.circle
+                          key={pt.date}
+                          initial={{ scale: 0 }}
+                          whileInView={{ scale: 1 }}
+                          viewport={{ once: true, amount: 'some' }}
+                          transition={{ delay: 0.1 + idx * 0.06, type: 'spring', stiffness: 360 }}
+                          cx={pt.x}
+                          cy={pt.y}
+                          r={idx === svgPoints.length - 1 ? 4.5 : 2.6}
+                          fill={idx === svgPoints.length - 1 ? c.primary : c.sky}
+                          stroke="#FFFFFF"
+                          strokeWidth="1"
+                        />
+                      ))}
+                    </svg>
+
+                    <div
+                      className="flex items-center justify-between text-[10px] font-mono-tabular font-semibold"
+                      style={{ color: c.textMuted }}
+                    >
+                      <span>Sep 10</span>
+                      <span>Oct 27</span>
+                    </div>
                   </div>
-                </motion.div>
+                </ScrollRevealCard>
               </section>
 
               {/* 4. Colorful Today's Goals */}
-              <section className="space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <Rocket className="w-4 h-4 animate-sigaram-hop" style={{ color: c.goldBright }} />
-                  <h2 className="font-display text-base font-bold" style={{ color: c.textPrimary }}>
-                    {language === 'en' ? "Today's Goals" : 'இன்றைய இலக்குகள்'}
-                  </h2>
-                </div>
-                <div className="grid grid-cols-1 gap-2">
-                  {TODAY_GOALS.map((goal, idx) => {
-                    const pct = Math.round((goal.current / goal.total) * 100);
-                    const gp = goalPalettes[idx % goalPalettes.length];
-                    const GoalIcon = gp.icon;
-                    return (
-                      <motion.div
-                        key={goal.id}
-                        whileHover={{ y: -1 }}
-                        className="rounded-2xl border-2 p-3 space-y-2"
-                        style={{ backgroundColor: c.surface, borderColor: gp.border }}
-                      >
-                        <div className="flex items-center justify-between gap-2 text-xs">
-                          <span className="inline-flex items-center gap-1.5 font-bold" style={{ color: c.textPrimary }}>
-                            <GoalIcon className="w-3.5 h-3.5 shrink-0" style={{ color: gp.ink }} />
-                            <span>{language === 'en' ? goal.label : goal.labelTa}</span>
-                          </span>
-                          <span
-                            className="font-mono-tabular font-extrabold"
-                            style={{ color: gp.ink }}
-                          >
-                            {goal.current}/{goal.total}
-                          </span>
-                        </div>
-                        <div
-                          className="w-full h-2.5 rounded-full overflow-hidden p-0.5"
-                          style={{ backgroundColor: gp.soft }}
-                        >
-                          <motion.div
-                            initial={{ width: 0 }}
-                            animate={{ width: `${Math.max(pct, 6)}%` }}
-                            transition={{ duration: 0.6, delay: idx * 0.08 }}
-                            className="h-full rounded-full"
-                            style={{ backgroundColor: gp.bar }}
-                          />
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-              </section>
-
-              {/* 5. Recent Games */}
-              <section className="space-y-2.5">
-                <div className="flex items-center justify-between">
+              <ScrollRevealCard>
+                <section className="space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <Swords className="w-4 h-4 animate-sigaram-wobble" style={{ color: c.blueAccent }} />
+                    <Rocket className="w-4 h-4 animate-sigaram-hop" style={{ color: c.goldBright }} />
                     <h2 className="font-display text-base font-bold" style={{ color: c.textPrimary }}>
-                      {language === 'en' ? 'Recent Games' : 'சமீபத்திய ஆட்டங்கள்'}
+                      {language === 'en' ? "Today's Goals" : 'இன்றைய இலக்குகள்'}
                     </h2>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowAllGames((prev) => !prev)}
-                    className="text-xs font-bold"
-                    style={{ color: c.blueAccent }}
-                  >
-                    {showAllGames ? 'Show less' : 'View all →'}
-                  </button>
-                </div>
+                  <div className="grid grid-cols-1 gap-2">
+                    {TODAY_GOALS.map((goal, idx) => {
+                      const pct = Math.round((goal.current / goal.total) * 100);
+                      const gp = goalPalettes[idx % goalPalettes.length];
+                      const GoalIcon = gp.icon;
+                      return (
+                        <motion.div
+                          key={goal.id}
+                          whileHover={{ y: -2, scale: 1.01 }}
+                          whileTap={{ scale: 0.98 }}
+                          className="rounded-2xl border-2 p-3 space-y-2"
+                          style={{ backgroundColor: c.surface, borderColor: gp.border }}
+                        >
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="inline-flex items-center gap-1.5 font-bold" style={{ color: c.textPrimary }}>
+                              <GoalIcon className="w-3.5 h-3.5 shrink-0 animate-sigaram-wobble" style={{ color: gp.ink }} />
+                              <span>{language === 'en' ? goal.label : goal.labelTa}</span>
+                            </span>
+                            <span
+                              className="font-mono-tabular font-extrabold"
+                              style={{ color: gp.ink }}
+                            >
+                              {goal.current}/{goal.total}
+                            </span>
+                          </div>
+                          <div
+                            className="w-full h-2.5 rounded-full overflow-hidden p-0.5"
+                            style={{ backgroundColor: gp.soft }}
+                          >
+                            <motion.div
+                              initial={{ width: 0 }}
+                              whileInView={{ width: `${Math.max(pct, 6)}%` }}
+                              viewport={{ once: true, amount: 'some' }}
+                              transition={{ duration: 0.65, delay: idx * 0.08 }}
+                              className="h-full rounded-full"
+                              style={{ backgroundColor: gp.bar }}
+                            />
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </section>
+              </ScrollRevealCard>
 
-                <div
-                  className="rounded-3xl border-2 overflow-hidden"
-                  style={{ backgroundColor: c.surface, borderColor: c.border }}
-                >
-                  {visibleRecentGames.map((game) => {
-                    const resultColor =
-                      game.result === 'Win'
-                        ? c.mintInk
-                        : game.result === 'Loss'
-                        ? c.error
-                        : c.goldInk;
-                    return (
-                      <div
-                        key={game.id}
-                        className="px-3.5 py-3 flex items-center justify-between gap-2 border-b last:border-b-0"
-                        style={{ borderColor: c.surfaceSubtle }}
+              {/* 5. Recent Games */}
+              <ScrollRevealCard>
+                <section className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Swords className="w-4 h-4 animate-sigaram-wobble" style={{ color: c.blueAccent }} />
+                      <h2 className="font-display text-base font-bold" style={{ color: c.textPrimary }}>
+                        {language === 'en' ? 'Recent Games' : 'சமீபத்திய ஆட்டங்கள்'}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowAllGames((prev) => !prev)}
+                      className="text-xs font-bold"
+                      style={{ color: c.blueAccent }}
+                    >
+                      {showAllGames ? 'Show less' : 'View all →'}
+                    </button>
+                  </div>
+
+                  <div
+                    className="rounded-3xl border-2 overflow-hidden"
+                    style={{ backgroundColor: c.surface, borderColor: c.border }}
+                  >
+                    {visibleRecentGames.map((game) => {
+                      const resultColor =
+                        game.result === 'Win'
+                          ? c.mintInk
+                          : game.result === 'Loss'
+                          ? c.error
+                          : c.goldInk;
+                      return (
+                        <div
+                          key={game.id}
+                          className="px-3.5 py-3 flex items-center justify-between gap-2 border-b last:border-b-0"
+                          style={{ borderColor: c.surfaceSubtle }}
+                        >
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold truncate" style={{ color: c.textPrimary }}>
+                              {game.opponent}
+                            </p>
+                            <p className="text-[11px] mt-0.5 font-mono-tabular" style={{ color: c.textMuted }}>
+                              {game.color} · {game.moves} moves · {game.date}
+                            </p>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <div className="text-right">
+                              <span className="text-xs font-extrabold block" style={{ color: resultColor }}>
+                                {game.result}
+                              </span>
+                              {game.accuracy && (
+                                <span
+                                  className="font-mono-tabular text-[10px] font-semibold block"
+                                  style={{ color: c.textMuted }}
+                                >
+                                  {game.accuracy}
+                                </span>
+                              )}
+                            </div>
+                            <motion.button
+                              type="button"
+                              whileHover={{ scale: 1.05 }}
+                              whileTap={{ scale: 0.92 }}
+                              onClick={() => {
+                                setSelectedReviewGame(game);
+                                navigateToSection('pgn-viewer');
+                              }}
+                              className="min-h-[36px] px-3 rounded-xl border-2 text-[11px] font-bold kid-btn-press"
+                              style={{
+                                backgroundColor: c.skySoft,
+                                borderColor: c.skyBorder,
+                                color: c.blueAccent,
+                              }}
+                            >
+                              Review
+                            </motion.button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              </ScrollRevealCard>
+
+              {/* 6. Colorful Train 2x2 Grid */}
+              <ScrollRevealCard>
+                <section className="space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 animate-sigaram-twinkle" style={{ color: c.goldBright }} />
+                    <h2 className="font-display text-base font-bold" style={{ color: c.textPrimary }}>
+                      {language === 'en' ? 'Train' : 'பயிற்சி'}
+                    </h2>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    {TRAIN_MODULES.map((mod, idx) => {
+                      const theme = getTrainTheme(mod.id);
+                      const Icon = theme.icon;
+                      return (
+                        <motion.button
+                          key={mod.id}
+                          type="button"
+                          whileHover={{ y: -3, scale: 1.03 }}
+                          whileTap={{ scale: 0.94 }}
+                          onClick={() => navigateToSection(mod.id)}
+                          className="rounded-3xl border-2 border-b-[4px] p-3.5 text-left space-y-2.5 kid-btn-press"
+                          style={{ backgroundColor: theme.bg, borderColor: theme.border }}
+                        >
+                          <div
+                            className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-xs ${theme.anim}`}
+                            style={{
+                              backgroundColor: theme.iconBg,
+                              color: theme.iconColor,
+                              animationDelay: `${idx * 0.16}s`,
+                            }}
+                          >
+                            <Icon className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <p className="font-display text-sm font-bold" style={{ color: c.textPrimary }}>
+                              {language === 'en' ? mod.title : mod.titleTa}
+                            </p>
+                            <p className="text-[11px] mt-0.5 leading-snug" style={{ color: c.textSecondary }}>
+                              {language === 'en' ? mod.subtitle : mod.subtitleTa}
+                            </p>
+                          </div>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                </section>
+              </ScrollRevealCard>
+
+              {/* 7. Famous Games */}
+              <ScrollRevealCard>
+                <section className="space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <Trophy className="w-4 h-4 animate-sigaram-coin" style={{ color: c.goldBright }} />
+                      <h2 className="font-display text-base font-bold" style={{ color: c.textPrimary }}>
+                        {language === 'en' ? 'Famous Games' : 'புகழ்பெற்ற ஆட்டங்கள்'}
+                      </h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigateToSection('games-library')}
+                      className="text-xs font-bold"
+                      style={{ color: c.blueAccent }}
+                    >
+                      See all →
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-2">
+                    {FAMOUS_GAMES.map((fg) => (
+                      <motion.button
+                        key={fg.id}
+                        type="button"
+                        whileHover={{ x: 3, scale: 1.01 }}
+                        whileTap={{ scale: 0.96 }}
+                        onClick={() => {
+                          setSelectedReviewGame(fg);
+                          navigateToSection('pgn-viewer');
+                        }}
+                        className="w-full rounded-2xl border-2 p-3 flex items-center justify-between gap-3 text-left kid-btn-press"
+                        style={{ backgroundColor: c.surface, borderColor: c.border }}
                       >
                         <div className="min-w-0">
                           <p className="text-xs font-bold truncate" style={{ color: c.textPrimary }}>
-                            {game.opponent}
+                            {fg.players}
                           </p>
-                          <p className="text-[11px] mt-0.5 font-mono-tabular" style={{ color: c.textMuted }}>
-                            {game.color} · {game.moves} moves · {game.date}
-                          </p>
-                        </div>
-
-                        <div className="flex items-center gap-2 shrink-0">
-                          <div className="text-right">
-                            <span className="text-xs font-extrabold block" style={{ color: resultColor }}>
-                              {game.result}
-                            </span>
-                            {game.accuracy && (
-                              <span
-                                className="font-mono-tabular text-[10px] font-semibold block"
-                                style={{ color: c.textMuted }}
-                              >
-                                {game.accuracy}
-                              </span>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedReviewGame(game);
-                              setActiveSection('pgn-viewer');
-                            }}
-                            className="min-h-[36px] px-3 rounded-xl border-2 text-[11px] font-bold kid-btn-press"
-                            style={{
-                              backgroundColor: c.skySoft,
-                              borderColor: c.skyBorder,
-                              color: c.blueAccent,
-                            }}
-                          >
-                            Review
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-
-              {/* 6. Colorful Train 2x2 Grid */}
-              <section className="space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 animate-sigaram-twinkle" style={{ color: c.goldBright }} />
-                  <h2 className="font-display text-base font-bold" style={{ color: c.textPrimary }}>
-                    {language === 'en' ? 'Train' : 'பயிற்சி'}
-                  </h2>
-                </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {TRAIN_MODULES.map((mod) => {
-                    const theme = getTrainTheme(mod.id);
-                    const Icon = theme.icon;
-                    return (
-                      <motion.button
-                        key={mod.id}
-                        type="button"
-                        whileHover={{ y: -2, scale: 1.02 }}
-                        whileTap={{ scale: 0.96 }}
-                        onClick={() => setActiveSection(mod.id)}
-                        className="rounded-3xl border-2 border-b-[4px] p-3.5 text-left space-y-2.5 kid-btn-press"
-                        style={{ backgroundColor: theme.bg, borderColor: theme.border }}
-                      >
-                        <div
-                          className={`w-10 h-10 rounded-2xl flex items-center justify-center shadow-xs ${theme.anim}`}
-                          style={{ backgroundColor: theme.iconBg, color: theme.iconColor }}
-                        >
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <p className="font-display text-sm font-bold" style={{ color: c.textPrimary }}>
-                            {language === 'en' ? mod.title : mod.titleTa}
-                          </p>
-                          <p className="text-[11px] mt-0.5 leading-snug" style={{ color: c.textSecondary }}>
-                            {language === 'en' ? mod.subtitle : mod.subtitleTa}
+                          <p className="text-[11px] mt-0.5 font-semibold" style={{ color: c.goldInk }}>
+                            {fg.event} · <span className="font-mono-tabular">{fg.year}</span>
                           </p>
                         </div>
+                        <ChevronRight className="w-4 h-4 shrink-0" style={{ color: c.blueAccent }} />
                       </motion.button>
-                    );
-                  })}
-                </div>
-              </section>
-
-              {/* 7. Famous Games */}
-              <section className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Trophy className="w-4 h-4 animate-sigaram-float" style={{ color: c.goldBright }} />
-                    <h2 className="font-display text-base font-bold" style={{ color: c.textPrimary }}>
-                      {language === 'en' ? 'Famous Games' : 'புகழ்பெற்ற ஆட்டங்கள்'}
-                    </h2>
+                    ))}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setActiveSection('games-library')}
-                    className="text-xs font-bold"
-                    style={{ color: c.blueAccent }}
-                  >
-                    See all →
-                  </button>
-                </div>
 
-                <div className="grid grid-cols-1 gap-2">
-                  {FAMOUS_GAMES.map((fg) => (
-                    <button
-                      key={fg.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedReviewGame(fg);
-                        setActiveSection('pgn-viewer');
-                      }}
-                      className="w-full rounded-2xl border-2 p-3 flex items-center justify-between gap-3 text-left kid-btn-press"
-                      style={{ backgroundColor: c.surface, borderColor: c.border }}
-                    >
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold truncate" style={{ color: c.textPrimary }}>
-                          {fg.players}
-                        </p>
-                        <p className="text-[11px] mt-0.5 font-semibold" style={{ color: c.goldInk }}>
-                          {fg.event} · <span className="font-mono-tabular">{fg.year}</span>
-                        </p>
-                      </div>
-                      <ChevronRight className="w-4 h-4 shrink-0" style={{ color: c.blueAccent }} />
-                    </button>
-                  ))}
-                </div>
-
-                <p className="text-[11px] pt-0.5 font-medium" style={{ color: c.textMuted }}>
-                  Tip: replay a classic, then try its opening in Opening Trainer
-                </p>
-              </section>
+                  <p className="text-[11px] pt-0.5 font-medium" style={{ color: c.textMuted }}>
+                    Tip: replay a classic, then try its opening in Opening Trainer
+                  </p>
+                </section>
+              </ScrollRevealCard>
             </motion.div>
           )}
         </AnimatePresence>
@@ -981,14 +1045,16 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
                 !['home', 'play', 'puzzles'].includes(activeSection)
               : activeSection === tab.id;
           return (
-            <button
+            <motion.button
               key={tab.id}
               type="button"
+              whileTap={{ scale: 0.88, rotate: -6 }}
               onClick={() => {
                 if (tab.id === 'menu') {
+                  playGameSound('nav');
                   setMenuOpen(true);
                 } else {
-                  setActiveSection(tab.id);
+                  navigateToSection(tab.id);
                 }
               }}
               className="relative h-full flex flex-col items-center justify-center gap-0.5 kid-btn-press"
@@ -1012,7 +1078,7 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
               <span className="font-display text-[11px] font-bold tracking-tight whitespace-nowrap">
                 {tab.label}
               </span>
-            </button>
+            </motion.button>
           );
         })}
       </nav>
@@ -1022,7 +1088,7 @@ export const MobileDashboard: React.FC<MobileDashboardProps> = ({
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         activeSection={activeSection}
-        onSelectSection={setActiveSection}
+        onSelectSection={navigateToSection}
         language={language}
         onSignOut={onSignOut}
       />
